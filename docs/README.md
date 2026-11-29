@@ -14,7 +14,7 @@
 
 ## Papers
 
-- [Workshop paper draft](paper/) — Four-page draft on recomputing AI-assisted go/no-go decisions from their records, with build steps and the source of every number; not submitted or peer reviewed.
+- [Workshop paper draft](paper/) — Four-page draft, revised for the Bench2Evidence bridge at AAAI-27, on what recomputing a go/no-go verdict from its record adds to hash and schema checks; with build steps and the source of every number; not peer reviewed.
 
 ## Outreach and portfolio
 
