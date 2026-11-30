@@ -2,7 +2,7 @@
   "format": 1,
   "generated_by": "scripts/conformance/evaluate.mjs",
   "source": {
-    "commit": "b90ebc0e73346f334f839eeb625ee318bd1130ee",
+    "commit": "56cdcd0f6a7c4e5c0cd09e449e39d9abb4811c76",
     "dirty": false,
     "tree_ids": {
       "ai-workflows/decision-control": "63a1695ac8644550df2fcb1cca31651cd377e6af",
