@@ -1,12 +1,12 @@
 # Workshop paper draft
 
-**Recomputing the Verdict: What Replay Adds to Hash and Schema Checks on Records of AI-Assisted Go/No-Go Decisions**
+**Is the Record Evidence? What Replay Adds to Hash and Schema Checks on Records of AI-Assisted Go/No-Go Decisions**
 
-Draft of 2026-11-21 for plan item P-037, revised on 2026-11-22. It has not been submitted anywhere and has not been peer reviewed. Whether and where to submit is the owner's decision ([decisions](../../.plan/decisions.md), proposed 2026-11-21).
+Draft of 2026-11-21 for plan item P-037, revised on 2026-11-22, and on 2026-11-29 for the [Bench2Evidence](https://bench-to-evidence.github.io/) bridge at AAAI-27 ([decisions](../../.plan/decisions.md), adopted 2026-11-29). It has not been peer reviewed. The owner submits it; until this page records a submission, it has not been submitted anywhere.
 
 **Owner action before any submission: the author block is incomplete.** The named build prints only the author's name. The AAAI kit expects affiliation and a complete address, including an email address, under the name. Set `\paperaffiliation` near the top of `paper.tex`; the anonymous build empties it.
 
-The paper is four pages plus references and an appendix. It does not present the record format as new: signed, offline-verifiable receipts for agent decisions already exist, and some of their verifiers re-apply rules. It measures what recomputing the verdict from inputs kept in the record adds over a hash + JSON Schema check: on the conformance vectors, and on every single-leaf edit of the valid vectors, with digests left stale and with digests recomputed. It states that replay is a consistency check, what the records do not bind for an LLM agent, and where other work is ahead.
+The paper is four pages plus references and an appendix. It does not present the record format as new: signed, offline-verifiable receipts for agent decisions already exist, and some of their verifiers re-apply rules. It measures what recomputing the verdict from inputs kept in the record adds over a hash + JSON Schema check: on the conformance vectors, and on every single-leaf edit of the valid vectors, with digests left stale and with digests recomputed. It states that replay is a consistency check that makes a record checkable, not independent, what the records do not bind for an LLM agent, and where other work is ahead.
 
 ## Files
 
@@ -14,7 +14,7 @@ The paper is four pages plus references and an appendix. It does not present the
 | --- | --- |
 | `paper.tex` | Source. Uses the AAAI-27 Author Kit when its two files are present, otherwise a plain two-column article with the same page geometry. |
 | `paper-anonymous.tex` | Wrapper that builds the anonymized version from `paper.tex`. |
-| `references.bib` | The cited entries only. Each was checked against its source page on 2026-11-21; the entries changed in the revision (revision 04 of the Farley draft, the MCP Tools page, the published versions of Tan et al. and South et al., the dates of the JSON Schema draft, the in-toto Statement specification) were checked on 2026-11-22. |
+| `references.bib` | The cited entries only. Each was checked against its source page on 2026-11-21; the entries changed in the revision (revision 04 of the Farley draft, the MCP Tools page, the published versions of Tan et al. and South et al., the dates of the JSON Schema draft, the in-toto Statement specification) were checked on 2026-11-22, and the eight entries added on 2026-11-29 (Janus, Tracekit, Hearsay, Auditable Claims, Actions with Receipts, Luo et al., Santos-Grueiro, the Gruszka draft at revision -12) on that day, as was revision -01 of the Sahu draft. |
 | `paper.pdf` | Named build made with the kit and tectonic 0.17.0. Rebuild it after any change to the source. |
 
 ## Build
@@ -38,36 +38,36 @@ pdflatex paper && bibtex paper && pdflatex paper && pdflatex paper
 For the anonymous PDF run the same four commands on `paper-anonymous`; on Overleaf, choose `paper-anonymous.tex` as the main document.
 
 - Only tectonic builds were made. No pdfLaTeX build has been checked, and package versions differ, so re-check the page count on the PDF you submit.
-- The main text has to end on page 4. In the tectonic build with the kit it ends 0.72 down the right column of page 4, and 0.78 in the anonymous build, because the kit prints a review notice on page 1. Without the kit files the fallback layout fills page 4 to its last line, so any added line needs a line cut. There, a cut before the "Lessons" heading can vanish into the stretched column above that heading; a cut after it counts.
+- The main text has to end on page 4. In the tectonic build with the kit it ends 0.87 down the right column of page 4, and 0.92 in the anonymous build, which loses lines to the kit's review notice on page 1 and to the longer withheld-URL text. Filler lines added after the last paragraph show room for 8 more lines in the named build and 5 in the anonymous one (2026-11-29). The columns are stretched to the bottom, so measure with filler lines, not by eye.
+- The fallback layout without the kit files is only an approximation: it runs about 11 lines onto page 5 (and 13 pages in all, against 12 with the kit). Check the page limit on a build with the kit.
 - Keep the sources ASCII. With the kit's Type 1 fonts under tectonic, a typed dash or curly quote is dropped without an error.
 - `paper.tex` contains three guarded shims for tectonic and a fallback preamble. pdfLaTeX skips the shims. Remove both blocks if a venue wants the kit preamble untouched.
 - `\nocopyright` removes the AAAI copyright line in the named build, as AAAI asks for workshop papers. Delete that line for an AAAI Press publication.
 
-## Open calls this format fits (checked 2026-11-21)
+## Open calls this format fits (checked 2026-11-29)
 
-Dates are "anywhere on earth". Check each page again before relying on it.
+Dates are "anywhere on earth" unless a time zone is given. Check the page again before relying on it.
 
 | Call | Due | Length | Review | Proceedings |
 | --- | --- | --- | --- | --- |
-| [Loyal Agents workshop](https://loyalagents.github.io/aaai27/), AAAI-27 W27 | 2026-11-27 (extended from 2026-11-20) | up to 8 pages plus references; shorter papers welcome; appendix may follow the references | single-blind | non-archival |
-| [Bench2Evidence bridge](https://bench-to-evidence.github.io/), AAAI-27 B2 | 2026-12-01 | short papers of 2 to 4 pages; whether references and an appendix count is not stated (re-checked 2026-11-22) | not stated | non-archival |
+| [Bench2Evidence bridge](https://bench-to-evidence.github.io/), AAAI-27 B2 | 2026-12-01; the OpenReview form closes 2026-12-02 11:59 UTC | short papers of 2 to 4 pages in the AAAI-27 kit; whether references and an appendix count is not stated | not stated; authors are visible to the venue on OpenReview | non-archival; the form fixes the license at CC BY 4.0 and asks for two consents |
 
-The Deployable AI workshop (DAI, AAAI-27 W12), which the plan named on 2026-11-07, closed on 2026-11-20 without an extension. Both open calls use the AAAI-27 Author Kit, submit through OpenReview and require an author to present in person in Montréal in February 2027.
+The bridge meets in Montreal on 2027-02-16 and 02-17, and an author must present in person with AAAI-27 registration. Loyal Agents (AAAI-27 W27) closed on 2026-11-27 and Deployable AI (W12) on 2026-11-20. The calls that the longer study, P-038, targets are listed in [decisions](../../.plan/decisions.md), entry of 2026-11-29.
 
 ## Before submitting
 
 - **Author block.** See the owner action at the top of this page.
-- **Results commit.** The evaluator that runs the baseline on every edited record (commit `b90ebc0`) and the results the paper reports (the commit after it) are not on main. Merge them before submitting. A squash merge leaves `b90ebc0` off main, so then regenerate the results on main, as `1522ec5` did for #311, and update together Appendices E and F, which name `b90ebc0`, and this page.
+- **Results commit.** The results the paper reports name commit `56cdcd0` on main; #324 regenerated them there, with every count unchanged. Merge #324 before submitting, so that the repository link shows them.
 - **OpenReview.** Every author needs an active profile. The Loyal Agents page says a profile without an institutional email can take up to two weeks to be approved.
 - **Use of AI tools.** Follow the venue's rule and add the statement it asks for. AAAI's publications policy says the use of an AI system in developing a publication "is only allowed if its role is properly documented in the manuscript"; the AAAI-27 call says authors "remain fully responsible for all submitted material".
 - **Double-blind venues.** The anonymous build hides the author, the two URLs and the commit ids. The package names, command names, file paths and quoted program output (for example the message the chained example prints) still identify the repository.
 - **Cited drafts.** The Internet-Drafts are works in progress and are revised often; the Farley draft moved to revision 04 on 2026-11-22 and is cited at 04. Re-check each draft's latest revision, and whether the arXiv preprints have since been published.
-- **Appendix.** The main text points into the appendix seven times: Section 1 (Appendices C and F), Section 3 (Appendix D), Section 4 (Appendices A and B, Table 6) and the caption of Table 2 (Table 4). For a venue that allows no appendix, first reword or remove those seven references, then delete from the `\clearpage` after `\bibliography{references}` up to, not including, `\end{document}`. Deleting the appendix alone prints "??" in their place, and the build still succeeds.
+- **Appendix.** The main text points into the appendix eight times: Section 1 (Appendices C and F), Section 3 (Appendix D), Section 4 (Appendices A and B, Table 6), Section 5 (Appendix B) and the caption of Table 2 (Table 4). For a venue that allows no appendix, first reword or remove those eight references, then delete from the `\clearpage` after `\bibliography{references}` up to, not including, `\end{document}`. Deleting the appendix alone prints "??" in their place, and the build still succeeds.
 - **Numbers.** If anything under `scripts/conformance/results/` changes, update the paper.
 
 ## Where the numbers come from
 
-Appendix F of the paper names the file behind each statement. The results in `scripts/conformance/results/` name the commit they were generated from, `b90ebc0`, a commit of the branch that carries this revision, and record the git tree ids of the three packages and the evaluator. That commit is not on main, and a squash merge of this branch would keep it off; the tree ids survive the merge. The package tree ids equal those of `1626280` on main; only the evaluator changed, to run the baseline on every edited record. Every count the earlier results held is unchanged. In short:
+Appendix F of the paper names the file behind each statement. The results in `scripts/conformance/results/` name the commit they were generated from, `56cdcd0` on main (#324), and record the git tree ids of the three packages and the evaluator. In short:
 
 | Numbers | Source |
 | --- | --- |
@@ -79,7 +79,7 @@ Appendix F of the paper names the file behind each statement. The results in `sc
 | Canonical-form digests, replay tolerance, signing, exit codes | [`docs/DECISION_RECORDS.md`](../DECISION_RECORDS.md), [`SECURITY.md`](../../SECURITY.md) and [`.plan/decisions.md`](../../.plan/decisions.md) |
 | Policy order, reviewer rules, external policy binding | `ai-workflows/decision-control/decisioncontrol/` (`policy.py`, `store.py`, `evidence.py`, `adapters/`) |
 
-Eight statements rest on the code and a scratch run instead of a committed result, each about an edit the sweep does not make: an approval by a listed reviewer written into a pending record and re-hashed; a self-approval that also renames the proposer, re-hashed; an approval by an unlisted reviewer whose name is added to the frozen list, with both digests recomputed; a self-approval rewritten as schema 2; a frozen OPA `DENY` deleted and re-hashed; a schema 2 `HOLD` record with an extra first `"decision": "SHIP"`; a model name changed in both places of an answer record and re-hashed; and one `if`/`then` schema rule that rejects the lead example. Appendix B says so.
+Nine statements rest on the code and a scratch run instead of a committed result, each about an edit the sweep does not make: an approval by a listed reviewer written into a pending record and re-hashed; a self-approval that also renames the proposer, re-hashed; an approval by an unlisted reviewer whose name is added to the frozen list, with both digests recomputed; a self-approval rewritten as schema 2; a frozen OPA `DENY` deleted and re-hashed; a schema 2 `HOLD` record with an extra first `"decision": "SHIP"`; a model name changed in both places of an answer record and re-hashed; a record v5 whose approval is dated before its submission, or whose execution is dated before its approval, re-hashed (replay does not check that event times are in order); and one `if`/`then` schema rule that rejects the lead example. Appendix B says so.
 
 ## What the paper does not claim
 
