@@ -1,4 +1,4 @@
-import openai
+from openai import OpenAI
 import json
 import os
 
@@ -19,13 +19,12 @@ def prompt_gen(template_md_path, basic_info_md_path, target_md_path):
         file.write(prompt)
 
 
-def generate_document_with_openai(input_data, instruction, api_key=None, model="gpt-4.1"):
+def generate_document_with_openai(input_data, instruction, api_key=None, model="gpt-6-luna"):
     """
     Use OpenAI API to generate a document based on input_data and instruction.
     All input is sent as JSON, and output is expected as JSON.
     """
-    if api_key:
-        openai.api_key = api_key
+    client = OpenAI(api_key=api_key) if api_key else OpenAI()
 
     # Prepare the payload as JSON
     payload = {
@@ -42,13 +41,14 @@ def generate_document_with_openai(input_data, instruction, api_key=None, model="
             "content": json.dumps(payload)
         }
     ]
-    response = openai.ChatCompletion.create(
+    response = client.chat.completions.create(
         model=model,
         messages=messages,
-        temperature=0.8
+        temperature=0.8,
+        reasoning_effort="none"
     )
     # Extract the JSON from the response
-    content = response['choices'][0]['message']['content']
+    content = response.choices[0].message.content
     try:
         output_json = json.loads(content)
     except Exception:
