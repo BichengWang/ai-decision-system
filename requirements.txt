@@ -259,7 +259,7 @@ hf-xet==1.6.0
     # via huggingface-hub
 httpcore==1.0.9
     # via httpx
-httplib2==0.32.0
+httplib2==0.32.1
     # via
     #   -c (workspace)
     #   -r requirements.in
