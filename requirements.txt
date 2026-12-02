@@ -975,7 +975,7 @@ tornado==6.6.1
     #   jupyterlab
     #   notebook
     #   terminado
-tqdm==4.67.1
+tqdm==4.70.1
     # via
     #   -r requirements.in
     #   airllm
