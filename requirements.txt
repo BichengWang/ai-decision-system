@@ -261,7 +261,7 @@ hf-xet==1.6.0
     # via huggingface-hub
 httpcore==1.0.9
     # via httpx
-httplib2==0.32.0
+httplib2==0.32.1
     # via
     #   -c (workspace)
     #   -r requirements.in
@@ -979,7 +979,7 @@ tornado==6.6.1
     #   jupyterlab
     #   notebook
     #   terminado
-tqdm==4.67.1
+tqdm==4.70.1
     # via
     #   -r requirements.in
     #   airllm
