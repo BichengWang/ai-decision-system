@@ -107,7 +107,9 @@ click==8.5.0
     #   uvicorn
     #   wandb
 cloudpickle==3.1.2
-    # via gymnasium
+    # via
+    #   gymnasium
+    #   tensordict
 colorama==0.4.6
     # via griffe
 comm==0.2.2
@@ -291,8 +293,6 @@ importlib-resources==6.5.2
     # via etils
 iniconfig==2.1.0
     # via pytest
-iopath==0.1.10
-    # via torchrec
 ipykernel==7.3.0
     # via
     #   -r requirements.in
@@ -524,6 +524,7 @@ numpy==1.26.4
     #   scipy
     #   seaborn
     #   streamlit
+    #   tensordict
     #   tensorflow
     #   tensorflow-datasets
     #   torchmetrics
@@ -679,8 +680,6 @@ platformdirs==4.3.7
     #   yfinance
 pluggy==1.7.0
     # via pytest
-portalocker==3.1.1
-    # via iopath
 prometheus-client==0.21.1
     # via jupyter-server
 promise==2.3
@@ -794,6 +793,8 @@ pytz==2025.2
     # via
     #   pandas
     #   yfinance
+pyvers==0.2.3
+    # via tensordict
 pyyaml==6.0.2
     # via
     #   accelerate
@@ -910,6 +911,8 @@ sympy==1.14.0
     # via torch
 tabulate==0.9.0
     # via -r requirements.in
+tensordict==0.15.6
+    # via torchrec
 tensorflow==2.21.0
     # via
     #   -r requirements.in
@@ -956,13 +959,14 @@ torch==2.14.0
     #   -r requirements.in
     #   accelerate
     #   airllm
+    #   tensordict
     #   torchmetrics
     #   torchvision
 torchaudio==2.11.0
     # via -r requirements.in
 torchmetrics==1.0.3
     # via torchrec
-torchrec==1.1.0
+torchrec==1.9.2
     # via -r requirements.in
 torchvision==0.29.0
     # via -r requirements.in
@@ -984,7 +988,6 @@ tqdm==4.70.1
     #   etils
     #   gdown
     #   huggingface-hub
-    #   iopath
     #   openai
     #   tensorflow-datasets
     #   torchrec
@@ -1029,7 +1032,6 @@ typing-extensions==4.16.0
     #   gdown
     #   gymnasium
     #   huggingface-hub
-    #   iopath
     #   jupyter-client
     #   jupyterlab
     #   lightning-utilities
