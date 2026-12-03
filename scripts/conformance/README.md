@@ -61,6 +61,37 @@ SHA-256s, the source commit and the git tree ids of the packages and the
 evaluator, which stay the same after a squash merge. `node --test` covers the
 evaluator with a stub verifier, so CI needs no Python; CI does not run the sweep.
 
+## Decision record rewrite study
+
+[Protocol](rewrite-study/PROTOCOL.md) and [frozen baseline cases](rewrite-study/baseline.json)
+define the P-038 synthetic comparison. [Baseline results](rewrite-study/results/RESULTS.md)
+separate the conformance fixtures, generated corpus and eight development controls.
+The [per-case output](rewrite-study/results/cases.jsonl) preserves outcomes and hashes.
+
+Run from `scripts/conformance` after `npm ci`. Use Node 20+ and Python 3.11+.
+These packages have no runtime dependencies outside the standard library. For
+the committed results, use Node 25.6.1 and Python 3.13.9.
+
+```sh
+study_tmp=$(mktemp -d)
+git clone --shared --no-checkout ../.. "$study_tmp/main"
+git -C "$study_tmp/main" checkout --detach 2a59c6d18fe6093cda8ee87ccf27eca09883e211
+python3 -m venv --without-pip "$study_tmp/venv"
+study_site=$("$study_tmp/venv/bin/python" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+for project in experiment-gate decision-control jev-decision; do
+  printf '%s\n' "$study_tmp/main/ai-workflows/$project"
+done > "$study_site/decision-record-study.pth"
+node evaluate.mjs --rewrite-study rewrite-study/baseline.json \
+  --root "$study_tmp/main" --bin "$study_tmp/venv/bin" --out "$study_tmp/results"
+diff -r rewrite-study/results "$study_tmp/results"
+```
+
+The runner checks the baseline revision and the package import paths, then uses
+the same isolated Python interpreter to replay each case. The output directory must
+be new. The study measures the pinned CLI behavior with OPA, Cedar and cosign
+absent. Status 1 preserves a report for a discrepant replay, control or execution
+error. Status 2 indicates invalid configuration or an unexpected failure.
+
 ## Manifest rules
 
 The format is specified in [DECISION_RECORDS](../../docs/DECISION_RECORDS.md#conformance-vectors).

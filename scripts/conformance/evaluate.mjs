@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Usage: node evaluate.mjs --bin VENV/bin --out DIR [--root CHECKOUT] [--jobs N] [--latency-runs N]
 //                          [--inherit-path | --compare-inherit-path]
+//        node evaluate.mjs --rewrite-study MANIFEST --root CHECKOUT --bin VENV/bin --out NEW_DIR [--jobs N]
 // Runs every conformance vector, and single-leaf mutations of every valid one, through the package
 // verifiers named by the manifests (console scripts in --bin), and writes DIR/results.json and
 // DIR/RESULTS.md. Exits 1 when a verifier disagrees with its manifest or a control run fails,
@@ -13,7 +14,8 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { callerPathComparison, evaluate, problems, renderMarkdown, UsageError } from "./checks/evaluate.mjs";
 
-const USAGE = "usage: node evaluate.mjs --bin VENV/bin --out DIR [--root CHECKOUT] [--jobs N] [--latency-runs N (default 10, 0 skips)] [--inherit-path | --compare-inherit-path]";
+const USAGE = `usage: node evaluate.mjs --bin VENV/bin --out DIR [--root CHECKOUT] [--jobs N] [--latency-runs N (default 10, 0 skips)] [--inherit-path | --compare-inherit-path]
+       node evaluate.mjs --rewrite-study MANIFEST --root CHECKOUT --bin VENV/bin --out NEW_DIR [--jobs N]`;
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 function count(text, name, minimum) {
@@ -29,6 +31,7 @@ try {
       root: { type: "string" },
       jobs: { type: "string" },
       "latency-runs": { type: "string" },
+      "rewrite-study": { type: "string" },
       "inherit-path": { type: "boolean", default: false },
       "compare-inherit-path": { type: "boolean", default: false },
       help: { type: "boolean", short: "h", default: false },
@@ -40,16 +43,30 @@ try {
   }
   if (!values.bin || !values.out) throw new UsageError("--bin and --out are required");
   if (values["inherit-path"] && values["compare-inherit-path"]) throw new UsageError("--compare-inherit-path compares against the default PATH; drop --inherit-path");
+  const study = values["rewrite-study"];
+  if (study !== undefined && (!study || !values.root || values["latency-runs"] !== undefined ||
+      values["inherit-path"] || values["compare-inherit-path"])) {
+    throw new UsageError("--rewrite-study requires a manifest and --root, with fixed latency and PATH settings");
+  }
   const outDir = path.resolve(values.out);
   const started = Date.now();
+  const parallelism = os.availableParallelism?.() ?? os.cpus().length;
+  const defaultJobs = study ? Math.min(parallelism, 8) : parallelism;
   const options = {
     root: path.resolve(values.root ?? path.join(here, "..", "..")),
     bin: path.resolve(values.bin),
-    jobs: values.jobs === undefined ? (os.availableParallelism?.() ?? os.cpus().length) : count(values.jobs, "jobs", 1),
+    jobs: values.jobs === undefined ? defaultJobs : count(values.jobs, "jobs", 1),
     inheritPath: values["inherit-path"],
     outDir,
     log: (line) => console.error(line),
   };
+  if (study) {
+    const { evaluateRewriteStudy, writeRewriteStudy } = await import("./checks/rewrite-study.mjs");
+    const report = await evaluateRewriteStudy({ ...options, manifestFile: path.resolve(study) });
+    await writeRewriteStudy(outDir, report);
+    console.log(`rewrite study: ${report.rows.length} cases, ${report.issues.length} issues; wrote ${outDir}`);
+    process.exit(report.issues.length ? 1 : 0);
+  }
   const result = await evaluate({ ...options, latencyRuns: values["latency-runs"] === undefined ? 10 : count(values["latency-runs"], "latency-runs", 0) });
   if (values["compare-inherit-path"]) {
     console.error("again with the caller's PATH:");
