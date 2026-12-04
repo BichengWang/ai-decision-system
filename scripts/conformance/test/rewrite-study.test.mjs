@@ -3,18 +3,45 @@ import { before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { loadVectors } from "../checks/evaluate.mjs";
-import { artifactDigest, expandCases, hashCase, readDocument } from "../checks/rewrite-cases.mjs";
+import { artifactDigest, expandCases, expandStudyCases, hashCase, readDocument } from "../checks/rewrite-cases.mjs";
 import { summarize } from "../checks/rewrite-report.mjs";
-import { loadStudyManifest, witnessAnchor } from "../checks/rewrite-study.mjs";
+import { claimedSchemaVersion, loadStudyManifest, witnessAnchor } from "../checks/rewrite-study.mjs";
 import { rawNumber } from "../checks/json.mjs";
 
 const root = fileURLToPath(new URL("../../..", import.meta.url));
 const manifestFile = fileURLToPath(new URL("../rewrite-study/baseline.json", import.meta.url));
 let cases;
+let vectors;
+let manifest;
 before(async () => {
-  const { vectors } = await loadVectors(root);
-  const { manifest } = await loadStudyManifest(manifestFile);
-  cases = new Map((await expandCases(vectors, manifest)).map((item) => [item.id, item]));
+  ({ vectors } = await loadVectors(root));
+  ({ manifest } = await loadStudyManifest(manifestFile));
+  cases = new Map((await expandStudyCases(vectors, manifest)).map((item) => [item.id, item]));
+});
+
+test("appended vectors leave the derived cases stable while a full run checks the frozen count", async () => {
+  const expanded = [...vectors, { ...vectors[0], path: "unrelated-fixture.json" }];
+  assert.deepEqual((await expandStudyCases(expanded, manifest)).map(({ id }) => id), [...cases.keys()]);
+  const wrongCount = { ...manifest, expectedCounts: { ...manifest.expectedCounts, conformance: expanded.length + 1 } };
+  await assert.rejects(expandCases(expanded, wrongCount), /unexpected conformance corpus size/);
+});
+
+test("claimed versions are read from the record family and conflicting claims remain unknown", () => {
+  assert.equal(claimedSchemaVersion("control", { record: { schema_version: 6 } }), 6);
+  assert.equal(claimedSchemaVersion("policyEvaluation", { report: { schema_version: 3 } }), 3);
+  assert.equal(claimedSchemaVersion("answer", { schema_version: "2" }), null);
+  assert.equal(claimedSchemaVersion("gate", undefined), null);
+  assert.equal(claimedSchemaVersion("jevEvaluation", { schema_version: 2 }, { schema_version: 2 }), 2);
+  assert.equal(claimedSchemaVersion("jevEvaluation", { schema_version: 2 }, { schema_version: 3 }), null);
+  assert.equal(claimedSchemaVersion("jevEvaluation", { schema_version: 2 }), null);
+});
+
+test("downgrade provenance pairs the seed hash with the seed fixture and names the target schema", async () => {
+  const original = await hashCase(cases.get("generated/gate/1/original"));
+  const downgrade = await hashCase(cases.get("generated/gate/1/version-downgrade"));
+  assert.equal(downgrade.source_fixture, "experiment-gate/valid/decision-v3-ship.json");
+  assert.equal(downgrade.seed_source_sha256, original.seed_source_sha256);
+  assert.deepEqual(downgrade.validation_schemas, { ".": "expgate/schema/decision.v2.json" });
 });
 
 test("the eight original controls retain their frozen artifact hashes", async () => {

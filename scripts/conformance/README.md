@@ -67,6 +67,9 @@ evaluator with a stub verifier, so CI needs no Python; CI does not run the sweep
 define the P-038 synthetic comparison. [Baseline results](rewrite-study/results/RESULTS.md)
 separate the conformance fixtures, generated corpus and eight development controls.
 The [per-case output](rewrite-study/results/cases.jsonl) preserves outcomes and hashes.
+It reports the candidate's claimed schema version separately from the validation schemas.
+Unreadable, absent or conflicting version claims are recorded as `null`. The source
+fixture identifies the seed bytes for generated and development cases, including downgrades.
 
 Run from `scripts/conformance` after `npm ci`. Use Node 20+ and Python 3.11+.
 These packages have no runtime dependencies outside the standard library. For
