@@ -30,8 +30,8 @@
     ],
     "evaluator_sha256": {
       "evaluate.mjs": "1389cfdb0ec346d6ba65b1eadde67ab3c672748a57d1e03d736ce96bbdc03f1a",
-      "checks/rewrite-study.mjs": "395cff1a84d90a9608541fe1ae050cd5075bf66d32af168deb66a14d97a2acc5",
-      "checks/rewrite-cases.mjs": "d1bb19d491f27f1b5d1a978db2b84623f13f11d5776fbf004f6b54ac0f189662",
+      "checks/rewrite-study.mjs": "e9963f09d6f8a3230f2bbcf0731f92b47bf2ad1bc114dbf11ef5331a5f4d8077",
+      "checks/rewrite-cases.mjs": "44e1ad2de63fd7875918cfc7190763a3a0fa1667c9955fbcbf63481b3616e04b",
       "checks/rewrite-report.mjs": "930cb5f4a1576e3945ac843387e5074da1cac7f75c745d48271e691eb54c4578",
       "checks/evaluate.mjs": "4ac382a3b5b565886379cf7375e6ff8f9cd5e00e7aab262dfcc85f452be7b7fb",
       "checks/conformance.mjs": "d351e8c1a5d5fefd2bda0c34fe39798782986c19ff7d3011b7ceaef5d10ed8dd",
@@ -352,20 +352,20 @@
         2
       ],
       "valid": 3,
-      "adverse": 11,
+      "adverse": 10,
       "accepted_by_all": 0,
       "checks": {
         "hash_schema": {
-          "adverse_detected": 8,
-          "adverse_applicable": 11,
+          "adverse_detected": 7,
+          "adverse_applicable": 10,
           "valid_rejected": 0,
           "valid_applicable": 3,
           "errors": 0,
           "out_of_scope": 0
         },
         "stronger_schema": {
-          "adverse_detected": 9,
-          "adverse_applicable": 11,
+          "adverse_detected": 8,
+          "adverse_applicable": 10,
           "valid_rejected": 0,
           "valid_applicable": 3,
           "errors": 0,
@@ -377,7 +377,7 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 14
+          "out_of_scope": 13
         },
         "signature": {
           "adverse_detected": 0,
@@ -385,11 +385,11 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 14
+          "out_of_scope": 13
         },
         "replay": {
-          "adverse_detected": 11,
-          "adverse_applicable": 11,
+          "adverse_detected": 10,
+          "adverse_applicable": 10,
           "valid_rejected": 0,
           "valid_applicable": 3,
           "errors": 0,
@@ -401,7 +401,7 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 14
+          "out_of_scope": 13
         }
       }
     },
@@ -717,20 +717,20 @@
         4
       ],
       "valid": 6,
-      "adverse": 20,
+      "adverse": 18,
       "accepted_by_all": 0,
       "checks": {
         "hash_schema": {
-          "adverse_detected": 13,
-          "adverse_applicable": 20,
+          "adverse_detected": 11,
+          "adverse_applicable": 18,
           "valid_rejected": 0,
           "valid_applicable": 6,
           "errors": 0,
           "out_of_scope": 0
         },
         "stronger_schema": {
-          "adverse_detected": 15,
-          "adverse_applicable": 20,
+          "adverse_detected": 13,
+          "adverse_applicable": 18,
           "valid_rejected": 0,
           "valid_applicable": 6,
           "errors": 0,
@@ -742,7 +742,7 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 26
+          "out_of_scope": 24
         },
         "signature": {
           "adverse_detected": 0,
@@ -750,11 +750,11 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 26
+          "out_of_scope": 24
         },
         "replay": {
-          "adverse_detected": 20,
-          "adverse_applicable": 20,
+          "adverse_detected": 18,
+          "adverse_applicable": 18,
           "valid_rejected": 0,
           "valid_applicable": 6,
           "errors": 0,
@@ -766,7 +766,7 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 26
+          "out_of_scope": 24
         }
       }
     },
@@ -778,20 +778,20 @@
         5
       ],
       "valid": 15,
-      "adverse": 29,
+      "adverse": 27,
       "accepted_by_all": 0,
       "checks": {
         "hash_schema": {
-          "adverse_detected": 20,
-          "adverse_applicable": 29,
+          "adverse_detected": 18,
+          "adverse_applicable": 27,
           "valid_rejected": 0,
           "valid_applicable": 15,
           "errors": 0,
           "out_of_scope": 0
         },
         "stronger_schema": {
-          "adverse_detected": 20,
-          "adverse_applicable": 29,
+          "adverse_detected": 18,
+          "adverse_applicable": 27,
           "valid_rejected": 0,
           "valid_applicable": 15,
           "errors": 0,
@@ -803,7 +803,7 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 44
+          "out_of_scope": 42
         },
         "signature": {
           "adverse_detected": 0,
@@ -811,11 +811,11 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 44
+          "out_of_scope": 42
         },
         "replay": {
-          "adverse_detected": 29,
-          "adverse_applicable": 29,
+          "adverse_detected": 27,
+          "adverse_applicable": 27,
           "valid_rejected": 0,
           "valid_applicable": 15,
           "errors": 0,
@@ -827,7 +827,7 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 44
+          "out_of_scope": 42
         }
       }
     },
@@ -1196,6 +1196,67 @@
       }
     },
     {
+      "group": "family_and_version",
+      "keys": [
+        "conformance",
+        "policyEvaluation",
+        3
+      ],
+      "valid": 0,
+      "adverse": 1,
+      "accepted_by_all": 0,
+      "checks": {
+        "hash_schema": {
+          "adverse_detected": 1,
+          "adverse_applicable": 1,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "stronger_schema": {
+          "adverse_detected": 1,
+          "adverse_applicable": 1,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "receipt": {
+          "adverse_detected": 0,
+          "adverse_applicable": 0,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 1
+        },
+        "signature": {
+          "adverse_detected": 0,
+          "adverse_applicable": 0,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 1
+        },
+        "replay": {
+          "adverse_detected": 1,
+          "adverse_applicable": 1,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "witness": {
+          "adverse_detected": 0,
+          "adverse_applicable": 0,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 1
+        }
+      }
+    },
+    {
       "group": "family_and_class",
       "keys": [
         "conformance",
@@ -1264,20 +1325,20 @@
         "unknown"
       ],
       "valid": 0,
-      "adverse": 6,
+      "adverse": 8,
       "accepted_by_all": 0,
       "checks": {
         "hash_schema": {
-          "adverse_detected": 6,
-          "adverse_applicable": 6,
+          "adverse_detected": 8,
+          "adverse_applicable": 8,
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
           "out_of_scope": 0
         },
         "stronger_schema": {
-          "adverse_detected": 6,
-          "adverse_applicable": 6,
+          "adverse_detected": 8,
+          "adverse_applicable": 8,
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
@@ -1289,7 +1350,7 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 6
+          "out_of_scope": 8
         },
         "signature": {
           "adverse_detected": 0,
@@ -1297,11 +1358,11 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 6
+          "out_of_scope": 8
         },
         "replay": {
-          "adverse_detected": 6,
-          "adverse_applicable": 6,
+          "adverse_detected": 8,
+          "adverse_applicable": 8,
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
@@ -1313,7 +1374,68 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 6
+          "out_of_scope": 8
+        }
+      }
+    },
+    {
+      "group": "family_and_version",
+      "keys": [
+        "conformance",
+        "control",
+        6
+      ],
+      "valid": 0,
+      "adverse": 2,
+      "accepted_by_all": 0,
+      "checks": {
+        "hash_schema": {
+          "adverse_detected": 2,
+          "adverse_applicable": 2,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "stronger_schema": {
+          "adverse_detected": 2,
+          "adverse_applicable": 2,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "receipt": {
+          "adverse_detected": 0,
+          "adverse_applicable": 0,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 2
+        },
+        "signature": {
+          "adverse_detected": 0,
+          "adverse_applicable": 0,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 2
+        },
+        "replay": {
+          "adverse_detected": 2,
+          "adverse_applicable": 2,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "witness": {
+          "adverse_detected": 0,
+          "adverse_applicable": 0,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 2
         }
       }
     },
@@ -1385,20 +1507,20 @@
         3
       ],
       "valid": 8,
-      "adverse": 11,
+      "adverse": 8,
       "accepted_by_all": 0,
       "checks": {
         "hash_schema": {
-          "adverse_detected": 7,
-          "adverse_applicable": 11,
+          "adverse_detected": 4,
+          "adverse_applicable": 8,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
           "out_of_scope": 0
         },
         "stronger_schema": {
-          "adverse_detected": 8,
-          "adverse_applicable": 11,
+          "adverse_detected": 5,
+          "adverse_applicable": 8,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
@@ -1410,7 +1532,7 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 19
+          "out_of_scope": 16
         },
         "signature": {
           "adverse_detected": 0,
@@ -1418,11 +1540,11 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 19
+          "out_of_scope": 16
         },
         "replay": {
-          "adverse_detected": 11,
-          "adverse_applicable": 11,
+          "adverse_detected": 8,
+          "adverse_applicable": 8,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
@@ -1434,7 +1556,7 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 19
+          "out_of_scope": 16
         }
       }
     },
@@ -1507,20 +1629,20 @@
         2
       ],
       "valid": 7,
-      "adverse": 7,
+      "adverse": 6,
       "accepted_by_all": 0,
       "checks": {
         "hash_schema": {
-          "adverse_detected": 4,
-          "adverse_applicable": 7,
+          "adverse_detected": 3,
+          "adverse_applicable": 6,
           "valid_rejected": 0,
           "valid_applicable": 7,
           "errors": 0,
           "out_of_scope": 0
         },
         "stronger_schema": {
-          "adverse_detected": 5,
-          "adverse_applicable": 7,
+          "adverse_detected": 4,
+          "adverse_applicable": 6,
           "valid_rejected": 0,
           "valid_applicable": 7,
           "errors": 0,
@@ -1532,7 +1654,7 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 14
+          "out_of_scope": 13
         },
         "signature": {
           "adverse_detected": 0,
@@ -1540,11 +1662,11 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 14
+          "out_of_scope": 13
         },
         "replay": {
-          "adverse_detected": 7,
-          "adverse_applicable": 7,
+          "adverse_detected": 6,
+          "adverse_applicable": 6,
           "valid_rejected": 0,
           "valid_applicable": 7,
           "errors": 0,
@@ -1556,7 +1678,7 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 14
+          "out_of_scope": 13
         }
       }
     },
@@ -1629,20 +1751,20 @@
         "unknown"
       ],
       "valid": 0,
-      "adverse": 5,
+      "adverse": 7,
       "accepted_by_all": 0,
       "checks": {
         "hash_schema": {
-          "adverse_detected": 4,
-          "adverse_applicable": 5,
+          "adverse_detected": 6,
+          "adverse_applicable": 7,
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
           "out_of_scope": 0
         },
         "stronger_schema": {
-          "adverse_detected": 4,
-          "adverse_applicable": 5,
+          "adverse_detected": 6,
+          "adverse_applicable": 7,
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
@@ -1654,7 +1776,7 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 5
+          "out_of_scope": 7
         },
         "signature": {
           "adverse_detected": 0,
@@ -1662,11 +1784,11 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 5
+          "out_of_scope": 7
         },
         "replay": {
-          "adverse_detected": 5,
-          "adverse_applicable": 5,
+          "adverse_detected": 7,
+          "adverse_applicable": 7,
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
@@ -1678,7 +1800,7 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 5
+          "out_of_scope": 7
         }
       }
     },
@@ -1740,6 +1862,67 @@
           "valid_applicable": 0,
           "errors": 0,
           "out_of_scope": 13
+        }
+      }
+    },
+    {
+      "group": "family_and_version",
+      "keys": [
+        "conformance",
+        "gate",
+        4
+      ],
+      "valid": 0,
+      "adverse": 2,
+      "accepted_by_all": 0,
+      "checks": {
+        "hash_schema": {
+          "adverse_detected": 2,
+          "adverse_applicable": 2,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "stronger_schema": {
+          "adverse_detected": 2,
+          "adverse_applicable": 2,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "receipt": {
+          "adverse_detected": 0,
+          "adverse_applicable": 0,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 2
+        },
+        "signature": {
+          "adverse_detected": 0,
+          "adverse_applicable": 0,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 2
+        },
+        "replay": {
+          "adverse_detected": 2,
+          "adverse_applicable": 2,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "witness": {
+          "adverse_detected": 0,
+          "adverse_applicable": 0,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 2
         }
       }
     },
@@ -1811,20 +1994,20 @@
         2
       ],
       "valid": 3,
-      "adverse": 10,
+      "adverse": 9,
       "accepted_by_all": 0,
       "checks": {
         "hash_schema": {
-          "adverse_detected": 7,
-          "adverse_applicable": 10,
+          "adverse_detected": 6,
+          "adverse_applicable": 9,
           "valid_rejected": 0,
           "valid_applicable": 3,
           "errors": 0,
           "out_of_scope": 0
         },
         "stronger_schema": {
-          "adverse_detected": 7,
-          "adverse_applicable": 10,
+          "adverse_detected": 6,
+          "adverse_applicable": 9,
           "valid_rejected": 0,
           "valid_applicable": 3,
           "errors": 0,
@@ -1836,7 +2019,7 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 13
+          "out_of_scope": 12
         },
         "signature": {
           "adverse_detected": 0,
@@ -1844,11 +2027,11 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 13
+          "out_of_scope": 12
         },
         "replay": {
-          "adverse_detected": 10,
-          "adverse_applicable": 10,
+          "adverse_detected": 9,
+          "adverse_applicable": 9,
           "valid_rejected": 0,
           "valid_applicable": 3,
           "errors": 0,
@@ -1860,7 +2043,7 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 13
+          "out_of_scope": 12
         }
       }
     },
@@ -2115,20 +2298,20 @@
         2
       ],
       "valid": 3,
-      "adverse": 9,
+      "adverse": 7,
       "accepted_by_all": 0,
       "checks": {
         "hash_schema": {
-          "adverse_detected": 5,
-          "adverse_applicable": 9,
+          "adverse_detected": 4,
+          "adverse_applicable": 7,
           "valid_rejected": 0,
           "valid_applicable": 3,
           "errors": 0,
           "out_of_scope": 0
         },
         "stronger_schema": {
-          "adverse_detected": 5,
-          "adverse_applicable": 9,
+          "adverse_detected": 4,
+          "adverse_applicable": 7,
           "valid_rejected": 0,
           "valid_applicable": 3,
           "errors": 0,
@@ -2140,7 +2323,7 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 12
+          "out_of_scope": 10
         },
         "signature": {
           "adverse_detected": 0,
@@ -2148,11 +2331,11 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 12
+          "out_of_scope": 10
         },
         "replay": {
-          "adverse_detected": 9,
-          "adverse_applicable": 9,
+          "adverse_detected": 7,
+          "adverse_applicable": 7,
           "valid_rejected": 0,
           "valid_applicable": 3,
           "errors": 0,
@@ -2164,7 +2347,7 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 12
+          "out_of_scope": 10
         }
       }
     },
@@ -2474,6 +2657,67 @@
       }
     },
     {
+      "group": "family_and_version",
+      "keys": [
+        "conformance",
+        "answer",
+        3
+      ],
+      "valid": 0,
+      "adverse": 1,
+      "accepted_by_all": 0,
+      "checks": {
+        "hash_schema": {
+          "adverse_detected": 1,
+          "adverse_applicable": 1,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "stronger_schema": {
+          "adverse_detected": 1,
+          "adverse_applicable": 1,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "receipt": {
+          "adverse_detected": 0,
+          "adverse_applicable": 0,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 1
+        },
+        "signature": {
+          "adverse_detected": 0,
+          "adverse_applicable": 0,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 1
+        },
+        "replay": {
+          "adverse_detected": 1,
+          "adverse_applicable": 1,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "witness": {
+          "adverse_detected": 0,
+          "adverse_applicable": 0,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 1
+        }
+      }
+    },
+    {
       "group": "family_and_class",
       "keys": [
         "conformance",
@@ -2531,6 +2775,67 @@
           "valid_applicable": 0,
           "errors": 0,
           "out_of_scope": 5
+        }
+      }
+    },
+    {
+      "group": "family_and_version",
+      "keys": [
+        "conformance",
+        "jevEvaluation",
+        "unknown"
+      ],
+      "valid": 0,
+      "adverse": 2,
+      "accepted_by_all": 0,
+      "checks": {
+        "hash_schema": {
+          "adverse_detected": 1,
+          "adverse_applicable": 2,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "stronger_schema": {
+          "adverse_detected": 1,
+          "adverse_applicable": 2,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "receipt": {
+          "adverse_detected": 0,
+          "adverse_applicable": 0,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 2
+        },
+        "signature": {
+          "adverse_detected": 0,
+          "adverse_applicable": 0,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 2
+        },
+        "replay": {
+          "adverse_detected": 2,
+          "adverse_applicable": 2,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "witness": {
+          "adverse_detected": 0,
+          "adverse_applicable": 0,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 2
         }
       }
     },
@@ -2661,44 +2966,44 @@
         3
       ],
       "valid": 8,
-      "adverse": 24,
+      "adverse": 20,
       "accepted_by_all": 4,
       "checks": {
         "hash_schema": {
-          "adverse_detected": 8,
-          "adverse_applicable": 24,
+          "adverse_detected": 4,
+          "adverse_applicable": 20,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
           "out_of_scope": 0
         },
         "stronger_schema": {
-          "adverse_detected": 12,
-          "adverse_applicable": 24,
+          "adverse_detected": 8,
+          "adverse_applicable": 20,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
           "out_of_scope": 0
         },
         "receipt": {
-          "adverse_detected": 12,
-          "adverse_applicable": 24,
+          "adverse_detected": 8,
+          "adverse_applicable": 20,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
           "out_of_scope": 0
         },
         "signature": {
-          "adverse_detected": 20,
-          "adverse_applicable": 24,
+          "adverse_detected": 16,
+          "adverse_applicable": 20,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
           "out_of_scope": 0
         },
         "replay": {
-          "adverse_detected": 16,
-          "adverse_applicable": 24,
+          "adverse_detected": 12,
+          "adverse_applicable": 20,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
@@ -2710,7 +3015,7 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 32
+          "out_of_scope": 28
         }
       }
     },
@@ -3744,6 +4049,67 @@
       }
     },
     {
+      "group": "family_and_version",
+      "keys": [
+        "generated",
+        "gate",
+        "unknown"
+      ],
+      "valid": 0,
+      "adverse": 4,
+      "accepted_by_all": 0,
+      "checks": {
+        "hash_schema": {
+          "adverse_detected": 4,
+          "adverse_applicable": 4,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "stronger_schema": {
+          "adverse_detected": 4,
+          "adverse_applicable": 4,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "receipt": {
+          "adverse_detected": 4,
+          "adverse_applicable": 4,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "signature": {
+          "adverse_detected": 4,
+          "adverse_applicable": 4,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "replay": {
+          "adverse_detected": 4,
+          "adverse_applicable": 4,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "witness": {
+          "adverse_detected": 0,
+          "adverse_applicable": 0,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 4
+        }
+      }
+    },
+    {
       "group": "rewrite_class",
       "keys": [
         "generated",
@@ -3932,52 +4298,52 @@
         5
       ],
       "valid": 8,
-      "adverse": 32,
+      "adverse": 28,
       "accepted_by_all": 4,
       "checks": {
         "hash_schema": {
-          "adverse_detected": 8,
-          "adverse_applicable": 32,
+          "adverse_detected": 4,
+          "adverse_applicable": 28,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
           "out_of_scope": 0
         },
         "stronger_schema": {
-          "adverse_detected": 8,
-          "adverse_applicable": 32,
+          "adverse_detected": 4,
+          "adverse_applicable": 28,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
           "out_of_scope": 0
         },
         "receipt": {
-          "adverse_detected": 12,
-          "adverse_applicable": 32,
+          "adverse_detected": 8,
+          "adverse_applicable": 28,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
           "out_of_scope": 0
         },
         "signature": {
-          "adverse_detected": 28,
-          "adverse_applicable": 32,
+          "adverse_detected": 24,
+          "adverse_applicable": 28,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
           "out_of_scope": 0
         },
         "replay": {
-          "adverse_detected": 8,
-          "adverse_applicable": 32,
+          "adverse_detected": 4,
+          "adverse_applicable": 28,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
           "out_of_scope": 0
         },
         "witness": {
-          "adverse_detected": 16,
-          "adverse_applicable": 32,
+          "adverse_detected": 12,
+          "adverse_applicable": 28,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
@@ -4656,6 +5022,67 @@
       }
     },
     {
+      "group": "family_and_version",
+      "keys": [
+        "generated",
+        "control",
+        "unknown"
+      ],
+      "valid": 0,
+      "adverse": 4,
+      "accepted_by_all": 0,
+      "checks": {
+        "hash_schema": {
+          "adverse_detected": 4,
+          "adverse_applicable": 4,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "stronger_schema": {
+          "adverse_detected": 4,
+          "adverse_applicable": 4,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "receipt": {
+          "adverse_detected": 4,
+          "adverse_applicable": 4,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "signature": {
+          "adverse_detected": 4,
+          "adverse_applicable": 4,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "replay": {
+          "adverse_detected": 4,
+          "adverse_applicable": 4,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "witness": {
+          "adverse_detected": 4,
+          "adverse_applicable": 4,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        }
+      }
+    },
+    {
       "group": "family_and_class",
       "keys": [
         "generated",
@@ -4905,44 +5332,44 @@
         2
       ],
       "valid": 8,
-      "adverse": 20,
+      "adverse": 16,
       "accepted_by_all": 0,
       "checks": {
         "hash_schema": {
-          "adverse_detected": 8,
-          "adverse_applicable": 20,
+          "adverse_detected": 4,
+          "adverse_applicable": 16,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
           "out_of_scope": 0
         },
         "stronger_schema": {
-          "adverse_detected": 8,
-          "adverse_applicable": 20,
+          "adverse_detected": 4,
+          "adverse_applicable": 16,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
           "out_of_scope": 0
         },
         "receipt": {
-          "adverse_detected": 8,
-          "adverse_applicable": 20,
+          "adverse_detected": 4,
+          "adverse_applicable": 16,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
           "out_of_scope": 0
         },
         "signature": {
-          "adverse_detected": 16,
-          "adverse_applicable": 20,
+          "adverse_detected": 12,
+          "adverse_applicable": 16,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
           "out_of_scope": 0
         },
         "replay": {
-          "adverse_detected": 20,
-          "adverse_applicable": 20,
+          "adverse_detected": 16,
+          "adverse_applicable": 16,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
@@ -4954,7 +5381,7 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 28
+          "out_of_scope": 24
         }
       }
     },
@@ -5325,6 +5752,67 @@
       }
     },
     {
+      "group": "family_and_version",
+      "keys": [
+        "generated",
+        "policyEvaluation",
+        "unknown"
+      ],
+      "valid": 0,
+      "adverse": 4,
+      "accepted_by_all": 0,
+      "checks": {
+        "hash_schema": {
+          "adverse_detected": 4,
+          "adverse_applicable": 4,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "stronger_schema": {
+          "adverse_detected": 4,
+          "adverse_applicable": 4,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "receipt": {
+          "adverse_detected": 4,
+          "adverse_applicable": 4,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "signature": {
+          "adverse_detected": 4,
+          "adverse_applicable": 4,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "replay": {
+          "adverse_detected": 4,
+          "adverse_applicable": 4,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "witness": {
+          "adverse_detected": 0,
+          "adverse_applicable": 0,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 4
+        }
+      }
+    },
+    {
       "group": "family_and_class",
       "keys": [
         "generated",
@@ -5453,44 +5941,44 @@
         2
       ],
       "valid": 8,
-      "adverse": 24,
+      "adverse": 20,
       "accepted_by_all": 0,
       "checks": {
         "hash_schema": {
-          "adverse_detected": 8,
-          "adverse_applicable": 24,
+          "adverse_detected": 4,
+          "adverse_applicable": 20,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
           "out_of_scope": 0
         },
         "stronger_schema": {
-          "adverse_detected": 8,
-          "adverse_applicable": 24,
+          "adverse_detected": 4,
+          "adverse_applicable": 20,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
           "out_of_scope": 0
         },
         "receipt": {
-          "adverse_detected": 8,
-          "adverse_applicable": 24,
+          "adverse_detected": 4,
+          "adverse_applicable": 20,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
           "out_of_scope": 0
         },
         "signature": {
-          "adverse_detected": 20,
-          "adverse_applicable": 24,
+          "adverse_detected": 16,
+          "adverse_applicable": 20,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
           "out_of_scope": 0
         },
         "replay": {
-          "adverse_detected": 20,
-          "adverse_applicable": 24,
+          "adverse_detected": 16,
+          "adverse_applicable": 20,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
@@ -5502,7 +5990,7 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 32
+          "out_of_scope": 28
         }
       }
     },
@@ -5934,6 +6422,67 @@
       }
     },
     {
+      "group": "family_and_version",
+      "keys": [
+        "generated",
+        "answer",
+        "unknown"
+      ],
+      "valid": 0,
+      "adverse": 4,
+      "accepted_by_all": 0,
+      "checks": {
+        "hash_schema": {
+          "adverse_detected": 4,
+          "adverse_applicable": 4,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "stronger_schema": {
+          "adverse_detected": 4,
+          "adverse_applicable": 4,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "receipt": {
+          "adverse_detected": 4,
+          "adverse_applicable": 4,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "signature": {
+          "adverse_detected": 4,
+          "adverse_applicable": 4,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "replay": {
+          "adverse_detected": 4,
+          "adverse_applicable": 4,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "witness": {
+          "adverse_detected": 0,
+          "adverse_applicable": 0,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 4
+        }
+      }
+    },
+    {
       "group": "family_and_class",
       "keys": [
         "generated",
@@ -6062,20 +6611,20 @@
         2
       ],
       "valid": 8,
-      "adverse": 20,
+      "adverse": 16,
       "accepted_by_all": 0,
       "checks": {
         "hash_schema": {
-          "adverse_detected": 8,
-          "adverse_applicable": 20,
+          "adverse_detected": 4,
+          "adverse_applicable": 16,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
           "out_of_scope": 0
         },
         "stronger_schema": {
-          "adverse_detected": 8,
-          "adverse_applicable": 20,
+          "adverse_detected": 4,
+          "adverse_applicable": 16,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
@@ -6083,23 +6632,23 @@
         },
         "receipt": {
           "adverse_detected": 4,
-          "adverse_applicable": 20,
+          "adverse_applicable": 16,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
           "out_of_scope": 0
         },
         "signature": {
-          "adverse_detected": 16,
-          "adverse_applicable": 20,
+          "adverse_detected": 12,
+          "adverse_applicable": 16,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
           "out_of_scope": 0
         },
         "replay": {
-          "adverse_detected": 20,
-          "adverse_applicable": 20,
+          "adverse_detected": 16,
+          "adverse_applicable": 16,
           "valid_rejected": 0,
           "valid_applicable": 8,
           "errors": 0,
@@ -6111,7 +6660,7 @@
           "valid_rejected": 0,
           "valid_applicable": 0,
           "errors": 0,
-          "out_of_scope": 28
+          "out_of_scope": 24
         }
       }
     },
@@ -6449,6 +6998,67 @@
         },
         "receipt": {
           "adverse_detected": 4,
+          "adverse_applicable": 4,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "signature": {
+          "adverse_detected": 4,
+          "adverse_applicable": 4,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "replay": {
+          "adverse_detected": 4,
+          "adverse_applicable": 4,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "witness": {
+          "adverse_detected": 0,
+          "adverse_applicable": 0,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 4
+        }
+      }
+    },
+    {
+      "group": "family_and_version",
+      "keys": [
+        "generated",
+        "jevEvaluation",
+        "unknown"
+      ],
+      "valid": 0,
+      "adverse": 4,
+      "accepted_by_all": 0,
+      "checks": {
+        "hash_schema": {
+          "adverse_detected": 4,
+          "adverse_applicable": 4,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "stronger_schema": {
+          "adverse_detected": 4,
+          "adverse_applicable": 4,
+          "valid_rejected": 0,
+          "valid_applicable": 0,
+          "errors": 0,
+          "out_of_scope": 0
+        },
+        "receipt": {
+          "adverse_detected": 0,
           "adverse_applicable": 4,
           "valid_rejected": 0,
           "valid_applicable": 0,

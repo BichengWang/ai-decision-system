@@ -87,9 +87,12 @@ function projection(document, pointers) {
   return pointers.map((pointer) => resolvePointer(document, pointer));
 }
 
-function readCandidate(item) {
+async function readCandidate(item, target, file) {
   try {
-    return { document: readDocument(item.candidate, item.template.primary) };
+    const document = item.candidate
+      ? readDocument(item.candidate, file)
+      : parseJson(decodeUtf8(await fs.readFile(item.vector.isDirectory ? path.join(target, file) : target)));
+    return { document };
   } catch (error) {
     return { invalid: reject(`cannot read strict candidate JSON: ${error.message}`) };
   }
@@ -156,12 +159,12 @@ function referenceEvidence(item, hashes, manifest) {
   return evidence;
 }
 
-function presentedVersion(item, document) {
-  const version = document?.record?.schema_version ?? document?.report?.schema_version ?? document?.schema_version;
-  if (Number.isSafeInteger(version)) return version;
-  const schema = item.vector.spec.documents?.[0]?.schema ?? "";
-  const number = /\.v(\d+)\.json$/.exec(schema)?.[1];
-  return number === undefined ? null : Number(number);
+export function claimedSchemaVersion(family, document, provenance) {
+  const envelope = family === "control" ? document?.record
+    : family === "policyEvaluation" ? document?.report : document;
+  const version = envelope?.schema_version;
+  if (family === "jevEvaluation" && version !== provenance?.schema_version) return null;
+  return Number.isSafeInteger(version) ? version : null;
 }
 
 async function runCase(item, index, context) {
@@ -171,13 +174,11 @@ async function runCase(item, index, context) {
   const reasons = await strictBaselineReasons({ ...item.vector, abs: target }, context.baseline);
   const base = reasons.length ? { outcome: "reject", reasons } : accept();
   const primary = context.manifest.templates[item.family].primary;
-  let document;
-  if (base.outcome === "accept") {
-    const primaryPath = item.vector.isDirectory ? path.join(target, primary) : target;
-    document = parseJson(decodeUtf8(await fs.readFile(primaryPath)));
-  }
+  const candidate = await readCandidate(item, target, primary);
+  const provenance = item.family === "jevEvaluation" ? await readCandidate(item, target, "provenance.json") : null;
+  const { document } = candidate;
   const overlay = context.overlays.get(item.family);
-  const stricter = document && overlay && !overlay(document)
+  const stricter = base.outcome === "accept" && document && overlay && !overlay(document)
     ? { outcome: "reject", reasons: overlay.errors.map(({ instancePath, message }) => `${instancePath || "/"} ${message}`) }
     : base;
   const checks = {
@@ -189,7 +190,6 @@ async function runCase(item, index, context) {
     witness: inapplicable(),
   };
   if (item.reference) {
-    const candidate = readCandidate(item);
     if (evidence.witness) {
       checks.witness = witness(evidence.witness, candidate, item.template.witness, evidence.fields, evidence.cutoff);
     }
@@ -200,7 +200,7 @@ async function runCase(item, index, context) {
   }
   return {
     id: item.id, corpus: item.corpus, family: item.family, class: item.class, truth: item.truth,
-    schema_version: presentedVersion(item, document), fixture: `${item.vector.project}/${item.vector.path}`,
+    schema_version: claimedSchemaVersion(item.family, document, provenance?.document),
     ...hashes, checks,
   };
 }

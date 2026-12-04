@@ -127,6 +127,7 @@ function lookupVector(vectors, project, fixture) {
 }
 
 export async function expandCases(vectors, manifest) {
+  if (vectors.length !== manifest.expectedCounts.conformance) throw new Error("unexpected conformance corpus size");
   const conformance = vectors.map((vector) => ({
     id: `conformance/${vector.project}/${vector.path}`,
     corpus: "conformance",
@@ -136,6 +137,12 @@ export async function expandCases(vectors, manifest) {
     expectedReplay: vector.spec.verify.exit_code,
     vector,
   }));
+  const cases = [...conformance, ...await expandStudyCases(vectors, manifest)];
+  if (new Set(cases.map(({ id }) => id)).size !== cases.length) throw new Error("duplicate study case ID");
+  return cases;
+}
+
+export async function expandStudyCases(vectors, manifest) {
   const sources = new Map();
   const generated = [];
   const development = [];
@@ -176,7 +183,7 @@ export async function expandCases(vectors, manifest) {
         generated.push({
           id: `generated/${family}/${index}/${id}`, corpus: "generated", family,
           class: variant.class, truth: id === "original" || id === "reexport" ? "valid" : "adverse",
-          vector: candidateVector, template, candidate, reference: original, seedSource: files,
+          vector: candidateVector, template, candidate, reference: original, seedSource: files, seedVector: vector,
           resign: id === "reexport" || variant.resign === true,
         });
       }
@@ -194,13 +201,11 @@ export async function expandCases(vectors, manifest) {
       candidate: applyVariant(files, variant, vector), parity: row,
     });
   }
-  const corpora = { conformance, generated, development };
+  const corpora = { generated, development };
   for (const [name, rows] of Object.entries(corpora)) {
     if (rows.length !== manifest.expectedCounts[name]) throw new Error(`unexpected ${name} corpus size`);
   }
-  const cases = Object.values(corpora).flat();
-  if (new Set(cases.map(({ id }) => id)).size !== cases.length) throw new Error("duplicate study case ID");
-  return cases;
+  return [...generated, ...development];
 }
 
 function applyVariant(source, variant, vector, tokens, encoding) {
@@ -229,7 +234,10 @@ export async function materialize(item, tmp, index) {
 
 export async function hashCase(item) {
   const candidate = item.candidate ?? await readArtifact(item.vector);
+  const source = item.seedVector ?? item.vector;
   return {
+    source_fixture: `${source.project}/${source.path}`,
+    validation_schemas: Object.fromEntries((item.vector.spec.documents ?? []).map(({ path, schema }) => [path, schema])),
     candidate_sha256: artifactDigest(candidate),
     reference_sha256: item.reference ? artifactDigest(item.reference) : null,
     seed_source_sha256: item.seedSource ? artifactDigest(item.seedSource) : null,

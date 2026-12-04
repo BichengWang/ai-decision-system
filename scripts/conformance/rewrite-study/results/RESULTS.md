@@ -33,13 +33,18 @@ Denominators exclude out-of-scope checks and execution errors.
 
 | Family | Claimed schema version | Rewrite classes covered |
 | --- | --- | --- |
-| gate | 3 | stale-digest, recomputed-digest, key-holder-resigning, valid-value, targeted, duplicate-key |
+| gate | 3 | stale-digest, recomputed-digest, key-holder-resigning, valid-value, targeted |
 | gate | 2 | version-downgrade |
-| control | 5 | stale-digest, recomputed-digest, key-holder-resigning, valid-value, targeted, approval-transfer, duplicate-key, omission |
+| gate | unknown | duplicate-key |
+| control | 5 | stale-digest, recomputed-digest, key-holder-resigning, valid-value, targeted, approval-transfer, omission |
 | control | 4 | version-downgrade |
-| policyEvaluation | 2 | stale-digest, recomputed-digest, key-holder-resigning, valid-value, duplicate-key |
-| answer | 2 | stale-digest, recomputed-digest, key-holder-resigning, valid-value, targeted, duplicate-key |
-| jevEvaluation | 2 | stale-digest, recomputed-digest, key-holder-resigning, valid-value, duplicate-key |
+| control | unknown | duplicate-key |
+| policyEvaluation | 2 | stale-digest, recomputed-digest, key-holder-resigning, valid-value |
+| policyEvaluation | unknown | duplicate-key |
+| answer | 2 | stale-digest, recomputed-digest, key-holder-resigning, valid-value, targeted |
+| answer | unknown | duplicate-key |
+| jevEvaluation | 2 | stale-digest, recomputed-digest, key-holder-resigning, valid-value |
+| jevEvaluation | unknown | duplicate-key |
 
 Family, version and rewrite combinations absent from this coverage are out of scope for the generated corpus.
 
