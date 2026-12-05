@@ -61,6 +61,52 @@ SHA-256s, the source commit and the git tree ids of the packages and the
 evaluator, which stay the same after a squash merge. `node --test` covers the
 evaluator with a stub verifier, so CI needs no Python; CI does not run the sweep.
 
+## Decision record rewrite study
+
+[Protocol](rewrite-study/PROTOCOL.md) and [frozen baseline cases](rewrite-study/baseline.json)
+define the P-038 synthetic comparison. [Baseline results](rewrite-study/results/RESULTS.md)
+separate the conformance fixtures, generated corpus and eight development controls.
+The [per-case output](rewrite-study/results/cases.jsonl) preserves outcomes and hashes.
+It reports the candidate's claimed schema version separately from the validation schemas.
+Unreadable, absent or conflicting version claims are recorded as `null`. The source
+fixture identifies the seed bytes for generated and development cases, including downgrades.
+
+Run from `scripts/conformance` after `npm ci`. Use Node 20+ and Python 3.11+.
+These packages have no runtime dependencies outside the standard library. For
+the committed results, use Node 25.6.1 and Python 3.13.9.
+
+```sh
+study_tmp=$(mktemp -d)
+git clone --shared --no-checkout ../.. "$study_tmp/main"
+git -C "$study_tmp/main" checkout --detach 2a59c6d18fe6093cda8ee87ccf27eca09883e211
+python3 -m venv --without-pip "$study_tmp/venv"
+study_site=$("$study_tmp/venv/bin/python" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+for project in experiment-gate decision-control jev-decision; do
+  printf '%s\n' "$study_tmp/main/ai-workflows/$project"
+done > "$study_site/decision-record-study.pth"
+node evaluate.mjs --rewrite-study rewrite-study/baseline.json \
+  --root "$study_tmp/main" --bin "$study_tmp/venv/bin" --out "$study_tmp/results"
+diff -r rewrite-study/results "$study_tmp/results"
+```
+
+The runner checks the baseline revision and the package import paths, then uses
+the same isolated Python interpreter to replay each case. The output directory must
+be new. The study measures the pinned CLI behavior with OPA, Cedar and cosign
+absent. Status 1 preserves a report for a discrepant replay, control or execution
+error. Status 2 indicates invalid configuration or an unexpected failure.
+
+Three evidence boundaries matter when interpreting the baseline:
+
+- The Jev evaluation receipt reads backend, model, status, and source from
+  `evaluation.json`. It sees neither schema version nor `provenance.json`, so
+  the four generated duplicate-version cases in `provenance.json` pass the receipt.
+- The inherited hash-and-schema baseline parses the files declared by each
+  directory vector. The historical Jev duplicate-provenance vector declares no
+  documents, so both schema baselines accept it and replay rejects it.
+- Replay uses the shared verifier runner. An attempt that ends without an exit
+  code can be retried, up to three attempts total. If no attempt yields an exit
+  code, the report records an execution error.
+
 ## Manifest rules
 
 The format is specified in [DECISION_RECORDS](../../docs/DECISION_RECORDS.md#conformance-vectors).
