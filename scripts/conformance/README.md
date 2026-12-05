@@ -95,6 +95,18 @@ be new. The study measures the pinned CLI behavior with OPA, Cedar and cosign
 absent. Status 1 preserves a report for a discrepant replay, control or execution
 error. Status 2 indicates invalid configuration or an unexpected failure.
 
+Three evidence boundaries matter when interpreting the baseline:
+
+- The Jev evaluation receipt reads backend, model, status, and source from
+  `evaluation.json`. It sees neither schema version nor `provenance.json`, so
+  the four generated duplicate-version cases in `provenance.json` pass the receipt.
+- The inherited hash-and-schema baseline parses the files declared by each
+  directory vector. The historical Jev duplicate-provenance vector declares no
+  documents, so both schema baselines accept it and replay rejects it.
+- Replay uses the shared verifier runner. An attempt that ends without an exit
+  code can be retried, up to three attempts total. If no attempt yields an exit
+  code, the report records an execution error.
+
 ## Manifest rules
 
 The format is specified in [DECISION_RECORDS](../../docs/DECISION_RECORDS.md#conformance-vectors).
