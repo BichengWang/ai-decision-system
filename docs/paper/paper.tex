@@ -11,7 +11,7 @@
 
 %% Identity. The body must use \repourl and \siteurl, never a literal name or URL.
 %% A wrapper file may define these four macros before it reads this file.
-\providecommand{\paperauthor}{Bicheng Wang}
+\providecommand{\paperauthor}{Bicheng Wang, Yue Wu}
 \providecommand{\paperaffiliation}{}
 \providecommand{\paperrepourl}{https://github.com/BichengWang/ai-decision-system}
 \providecommand{\papersiteurl}{https://bichengwang.github.io/ai-decision-system/}
@@ -259,9 +259,9 @@ not bind for an LLM agent.
 We reuse the envelope, canonical JSON, signing and offline verification; the
 format is one more of many. Every model
 answer, probability and proposal is a synthetic fixture: no model or agent
-is called, and the software has one author and no outside user. Only version
-0.1.0 of the packages is published; what we evaluate beyond it is
-unreleased. Code and vectors: \repourl{}; the results name their source
+is called. One developer wrote the evaluated software, which had no outside
+users. Only version 0.1.0 of the packages is published; what we evaluate
+beyond it is unreleased. Code and vectors: \repourl{}; the results name their source
 commit and the code's tree ids (Appendix~\ref{app:trace}).
 
 \section{Decision Records and Replay}
@@ -270,9 +270,10 @@ commit and the code's tree ids (Appendix~\ref{app:trace}).
 Three independent Python packages write and verify these records
 (Table~\ref{tab:points}). They use only the standard library and are not one
 integrated runtime. Each ships JSON Schemas \citep{wright2022jsonschema} and
-valid, tampered and invalid vectors with expected exit codes; a Node checker
-by the same author, sharing no code with them, re-checks schemas and digests
-only. The jev-decision package records answers of decision models such as
+valid, tampered and invalid vectors with expected exit codes. The verifier
+developer also wrote a Node checker that shares no code with the Python
+verifiers and re-checks only schemas and digests. The jev-decision package
+records answers of decision models such as
 Jev \citep{almeida2026jev}, which answer bounded questions with typed answers
 and probabilities.
 
@@ -465,7 +466,7 @@ A policy edit that keeps the frozen result passes; Cedar was checked
 digest-only throughout.
 
 \emph{What the rates do not show.} One edit per value type, one leaf at a
-time, on vectors written by the author of the verifiers: the rates describe
+time, on vectors written by the verifier developer: the rates describe
 this corpus and operator, not records in general, and not an editor who
 changes several fields together or lowers a schema version. The baseline is our own construction and models no receipt
 format; no receipt implementation was run. Signatures and latency are not
