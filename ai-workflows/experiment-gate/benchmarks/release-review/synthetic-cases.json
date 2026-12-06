@@ -1,0 +1,21 @@
+{
+  "report_inputs": {
+    "week-1": {"readout": "checkout/week-1", "control": {"units": 1000, "successes": 200}, "treatment": {"units": 1000, "successes": 260}},
+    "week-2": {"readout": "checkout/week-2", "control": {"units": 1000, "successes": 200}, "treatment": {"units": 1000, "successes": 203}}
+  },
+  "platform_rows": {
+    "first": {"readout": "checkout/week-1", "control": {"units": 1000, "successes": 200}, "treatment": {"units": 1000, "successes": 260}},
+    "second": {"readout": "checkout/week-2", "control": {"units": 1000, "successes": 200}, "treatment": {"units": 1000, "successes": 203}},
+    "another-window": {"readout": "checkout/week-3", "control": {"units": 1000, "successes": 200}, "treatment": {"units": 1000, "successes": 260}},
+    "preliminary": {"readout": "checkout/week-1", "control": {"units": 1000, "successes": 200}, "treatment": {"units": 1000, "successes": 259}}
+  },
+  "cases": [
+    {"id": "supported-ship", "requested": "checkout/week-1", "report": "week-1", "platform": "first", "expected": "SHIP"},
+    {"id": "supported-hold", "requested": "checkout/week-2", "report": "week-2", "platform": "second", "expected": "HOLD"},
+    {"id": "missing-export", "requested": "checkout/week-1", "report": "week-1", "platform": null, "expected": "ESCALATE"},
+    {"id": "other-window", "requested": "checkout/week-1", "report": "week-1", "platform": "another-window", "expected": "ESCALATE"},
+    {"id": "other-request", "requested": "checkout/week-3", "report": "week-1", "platform": "first", "expected": "ESCALATE"},
+    {"id": "different-counts", "requested": "checkout/week-1", "report": "week-1", "platform": "preliminary", "expected": "ESCALATE"},
+    {"id": "missing-export-on-hold", "requested": "checkout/week-2", "report": "week-2", "platform": null, "expected": "ESCALATE"}
+  ]
+}
