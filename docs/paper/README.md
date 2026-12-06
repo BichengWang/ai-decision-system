@@ -4,7 +4,7 @@
 
 Draft of 2026-11-21 for plan item P-037, revised on 2026-11-22, and on 2026-11-29 for the [Bench2Evidence](https://bench-to-evidence.github.io/) bridge at AAAI-27 ([decisions](../../.plan/decisions.md), adopted 2026-11-29). It has not been peer reviewed. The owner submits it; until this page records a submission, it has not been submitted anywhere.
 
-**Owner action before any submission: the author block is incomplete.** The named build prints only the author's name. The AAAI kit expects affiliation and a complete address, including an email address, under the name. Set `\paperaffiliation` near the top of `paper.tex`; the anonymous build empties it.
+**Before a named submission, complete the author block.** The named build lists both authors. Add each author's affiliation and contact details in `\paperaffiliation` near the top of `paper.tex` to meet the AAAI kit's address and email requirements. The anonymous build suppresses the block.
 
 The paper is four pages plus references and an appendix. It does not present the record format as new: signed, offline-verifiable receipts for agent decisions already exist, and some of their verifiers re-apply rules. It measures what recomputing the verdict from inputs kept in the record adds over a hash + JSON Schema check: on the conformance vectors, and on every single-leaf edit of the valid vectors, with digests left stale and with digests recomputed. It states that replay is a consistency check that makes a record checkable, not independent, what the records do not bind for an LLM agent, and where other work is ahead.
 
@@ -60,7 +60,7 @@ The bridge meets in Montreal on 2027-02-16 and 02-17, and an author must present
 - **Results commit.** The results the paper reports name commit `56cdcd0` on main; #324 regenerated them there, with every count unchanged. Merge #324 before submitting, so that the repository link shows them.
 - **OpenReview.** Every author needs an active profile. The Loyal Agents page says a profile without an institutional email can take up to two weeks to be approved.
 - **Use of AI tools.** Follow the venue's rule and add the statement it asks for. AAAI's publications policy says the use of an AI system in developing a publication "is only allowed if its role is properly documented in the manuscript"; the AAAI-27 call says authors "remain fully responsible for all submitted material".
-- **Double-blind venues.** The anonymous build hides the author, the two URLs and the commit ids. The package names, command names, file paths and quoted program output (for example the message the chained example prints) still identify the repository.
+- **Double-blind venues.** The anonymous build hides the authors, the two URLs and the commit ids. The package names, command names, file paths and quoted program output (for example the message the chained example prints) still identify the repository.
 - **Cited drafts.** The Internet-Drafts are works in progress and are revised often; the Farley draft moved to revision 04 on 2026-11-22 and is cited at 04. Re-check each draft's latest revision, and whether the arXiv preprints have since been published.
 - **Appendix.** The main text points into the appendix eight times: Section 1 (Appendices C and F), Section 3 (Appendix D), Section 4 (Appendices A and B, Table 6), Section 5 (Appendix B) and the caption of Table 2 (Table 4). For a venue that allows no appendix, first reword or remove those eight references, then delete from the `\clearpage` after `\bibliography{references}` up to, not including, `\end{document}`. Deleting the appendix alone prints "??" in their place, and the build still succeeds.
 - **Numbers.** If anything under `scripts/conformance/results/` changes, update the paper.
@@ -83,7 +83,7 @@ Nine statements rest on the code and a scratch run instead of a committed result
 
 ## What the paper does not claim
 
-- No user, pilot, outside reproduction or outside contribution. The Node checker is a second implementation by the same author.
+- The evaluated snapshot had no outside users, pilot, outside reproduction or outside contribution. The Node checker is a separate implementation from the same project.
 - No model or agent was run. Every answer, probability and proposal is a hand-written or synthetic fixture.
 - The rates describe this corpus and single-leaf edits. They are not detection rates for records in general or against an adversary.
 - No claim that a record that verifies was a right or an authorized decision. Replay is a consistency check: inputs and identities are what the producer supplied, whoever rewrites a record consistently passes, and an HMAC signature names no one.
