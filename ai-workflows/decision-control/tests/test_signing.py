@@ -52,14 +52,24 @@ class SigningTests(unittest.TestCase):
         import hashlib
         self.assertEqual(statement["subject"][0]["digest"]["sha256"], hashlib.sha256(self.record.read_bytes()).hexdigest())
         self.assertEqual(statement["predicateType"],
-                         "https://github.com/BichengWang/ai-decision-system/predicate/decisioncontrol/record/v5")
-        self.assertEqual(statement["predicate"], {"schema": load_schema("record.v5.json")["$id"]})
+                         "https://github.com/BichengWang/ai-decision-system/predicate/decisioncontrol/record/v6")
+        self.assertEqual(statement["predicate"], {"schema": load_schema("record.v6.json")["$id"]})
         self.assertEqual(envelope["signatures"][0]["keyid"], signing.key_id(signing.load_key(self.key)))
 
     def test_unchanged_behavior_without_the_flag(self):
         record = self.root / "plain.json"
         record.write_bytes(self.record.read_bytes())
         self.assertEqual(self.call("replay", "--record", str(record))[0], 0)
+
+    def test_schema_five_signature_replays_with_its_own_predicate(self):
+        fixture = EXAMPLES.parent / "conformance" / "valid" / "record-v5-review-approved-executed.json"
+        record = self.root / fixture.name
+        data = fixture.read_bytes()
+        record.write_bytes(data)
+        envelope = signing.sign(data, record.name, attestation.predicate_type("record", 5),
+                                attestation.predicate("record", 5), signing.load_key(self.key))
+        attestation.envelope_path(record).write_text(attestation.render_envelope(envelope), encoding="utf-8")
+        self.assertEqual(self.replay(record)[0], 0)
 
     def test_record_edited_and_rehashed_passes_checksum_but_fails_signature(self):
         document = json.loads(self.record.read_text(encoding="utf-8"))
@@ -102,7 +112,7 @@ class SigningTests(unittest.TestCase):
         key = signing.load_key(self.key)
         data = self.record.read_bytes()
         document = json.loads(data)
-        for kind, version in (("evaluation", 2), ("record", 3), ("record", 4)):
+        for kind, version in (("evaluation", 2), ("record", 3), ("record", 4), ("record", 5)):
             envelope = signing.sign(data, self.record.name, attestation.predicate_type(kind, version),
                                     attestation.predicate(kind, version), key)
             Path(str(self.record) + ".dsse.json").write_text(json.dumps(envelope), encoding="utf-8")
@@ -110,7 +120,7 @@ class SigningTests(unittest.TestCase):
                 code, _, error = self.replay()
                 self.assertEqual(code, 1)
                 self.assertIn("predicate type", error)
-        self.assertEqual(document["record"]["schema_version"], 5)
+        self.assertEqual(document["record"]["schema_version"], 6)
 
     def test_evaluation_envelope_cannot_vouch_for_a_record_and_back(self):
         out = self.root / "evaluation"
@@ -379,7 +389,7 @@ class SigningTests(unittest.TestCase):
             self.assertEqual(self.call("replay", "--record", str(self.record), *flags)[0], 0)
         command = run.call_args.args[0]
         self.assertEqual(command[:2], ["/bin/cosign", "verify-blob-attestation"])
-        self.assertIn("https://github.com/BichengWang/ai-decision-system/predicate/decisioncontrol/record/v5", command)
+        self.assertIn("https://github.com/BichengWang/ai-decision-system/predicate/decisioncontrol/record/v6", command)
         self.assertEqual(Path(command[-1]).name, self.record.name)
         self.assertNotEqual(Path(command[-1]), self.record)
         completed = mock.Mock(returncode=1, stderr="no matching signatures")
@@ -394,7 +404,7 @@ class SigningTests(unittest.TestCase):
         import hashlib
         signed = self.record.read_bytes()
         document = json.loads(signed)
-        document["record"]["id"] = "00000000-0000-4000-8000-000000000000"
+        document["record"]["review"]["note"] = "Different review note"
         forged = json.dumps(rehash_record(document), indent=2).encode() + b"\n"
         self.assertEqual(self.call("replay", "--record", str(self.record))[0], 0)
         bundle = self.root / "record.sigstore.json"
@@ -436,7 +446,7 @@ class SigningTests(unittest.TestCase):
     def test_hmac_verifies_and_replays_one_snapshot(self):
         signed = self.record.read_bytes()
         document = json.loads(signed)
-        document["record"]["id"] = "00000000-0000-4000-8000-000000000000"
+        document["record"]["review"]["note"] = "Different review note"
         forged = json.dumps(rehash_record(document), indent=2).encode() + b"\n"
         self.record.write_bytes(forged)
         real_describe = attestation.describe
@@ -454,8 +464,8 @@ class SigningTests(unittest.TestCase):
         pred = self.root / "pred.json"
         code, out, _ = self.call("predicate", "--record", str(self.record), "--out", str(pred))
         self.assertEqual(code, 0)
-        self.assertEqual(json.loads(pred.read_text()), {"schema": load_schema("record.v5.json")["$id"]})
-        self.assertEqual(json.loads(out)["predicate_type"], attestation.predicate_type("record", 5))
+        self.assertEqual(json.loads(pred.read_text()), {"schema": load_schema("record.v6.json")["$id"]})
+        self.assertEqual(json.loads(out)["predicate_type"], attestation.predicate_type("record", 6))
         self.assertEqual(self.call("predicate", "--record", str(self.record), "--out", str(pred))[0], 2)
         document = json.loads(self.record.read_text())
         document["record"]["schema_version"] = 9

@@ -18,7 +18,8 @@ from types import MappingProxyType
 # Record schema 5 is the first version that admits registered actions beyond
 # ``reassign_ticket``; schemas 1-4 keep their original shape and action set.
 LEGACY_ACTIONS_SCHEMA = 4
-CURRENT_SCHEMA = 5
+REVIEW_BINDING_SCHEMA = 6
+CURRENT_SCHEMA = REVIEW_BINDING_SCHEMA
 
 # Members shared by Recommendation, Ticket and RoutingPolicy that an action may name.
 TARGET_FIELDS = ("destination", "priority")

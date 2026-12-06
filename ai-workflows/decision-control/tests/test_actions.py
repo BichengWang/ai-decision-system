@@ -160,9 +160,9 @@ class PriorityLifecycleTests(unittest.TestCase):
     def submit(self, priority):
         return self.store.submit(priority_proposal(priority), self.policy, proposed_by="alice")
 
-    def test_allowed_priority_is_executed_replayed_and_recorded_as_schema_five(self):
+    def test_allowed_priority_is_executed_replayed_and_recorded_as_schema_six(self):
         record = self.submit("high")
-        self.assertEqual((record["schema_version"], record["status"]), (5, "READY"))
+        self.assertEqual((record["schema_version"], record["status"]), (6, "READY"))
         self.assertEqual(record["ticket"], {"id": "t1", "department": "support", "revision": 0, "priority": "normal"})
         executed = self.store.execute(record["id"])
         self.assertEqual(executed["result"], {"id": "t1", "department": "support", "revision": 1, "priority": "high"})

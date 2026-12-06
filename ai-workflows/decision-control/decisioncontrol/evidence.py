@@ -11,10 +11,11 @@ from collections.abc import Mapping
 from datetime import datetime, timedelta
 import hashlib
 import json
+import re
 from uuid import UUID
 
 from . import jcs
-from .actions import actions_for
+from .actions import REVIEW_BINDING_SCHEMA, actions_for
 from .adapters import engine_for
 from .models import (DecisionError, Evaluation, Recommendation, RecordMismatch, RoutingPolicy, Status,
                      Ticket, _fields, _text)
@@ -28,7 +29,12 @@ RECORD_FIELDS = {"schema_version", "id", "created_at", "recommendation", "ticket
 LEGACY_SCHEMAS = (1, 2, 3)
 JCS_SCHEMA = 4
 EXTERNAL_SCHEMA = 5
-SCHEMAS = LEGACY_SCHEMAS + (JCS_SCHEMA, EXTERNAL_SCHEMA)
+SCHEMAS = LEGACY_SCHEMAS + (JCS_SCHEMA, EXTERNAL_SCHEMA, REVIEW_BINDING_SCHEMA)
+_REVIEW_TARGET_FIELDS = ("id", "created_at", "proposed_by", "recommendation", "ticket",
+                         "policy_sha256", "external_policy_sha256", "evaluation")
+_EVENT_TIME = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"
+                         r"(?:\.([0-9]+))?(?:Z|[+-]00:00)")
+_SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
 def _canonical(value):
@@ -55,6 +61,18 @@ def canonical_bytes(value, *, jcs):
 def digest(value, *, jcs):
     """Lowercase hexadecimal SHA-256 of the canonical bytes."""
     return hashlib.sha256(canonical_bytes(value, jcs=jcs)).hexdigest()
+
+
+def _review_target_sha256(record):
+    target = {key: record[key] for key in _REVIEW_TARGET_FIELDS}
+    return digest({"type": "decisioncontrol/review-target/v1", **target}, jcs=True)
+
+
+def _check_review_target(recorded, expected):
+    if not isinstance(recorded, str) or not _SHA256.fullmatch(recorded):
+        raise DecisionError("decision_sha256 must be a 64-character lowercase hexadecimal digest")
+    if recorded != expected:
+        raise RecordMismatch("review decision_sha256 does not match the frozen decision")
 
 
 def _schema_version(record):
@@ -101,7 +119,16 @@ def _timestamp(value):
         raise DecisionError("timestamp must be ISO 8601 UTC") from error
     if parsed.tzinfo is None or parsed.utcoffset() != timedelta(0):
         raise DecisionError("timestamp must be ISO 8601 UTC")
-    return value
+    return parsed
+
+
+def _event_time(value):
+    """Return a UTC sort key without truncating fractional seconds to microseconds."""
+    parsed = _timestamp(value)
+    match = _EVENT_TIME.fullmatch(value)
+    if match is None:
+        raise DecisionError("event timestamp must be ISO 8601 UTC with seconds")
+    return parsed.replace(microsecond=0), (match[1] or "").rstrip("0")
 
 
 def _external(raw, schema, proposal, ticket):
@@ -161,11 +188,22 @@ def _check_record(record):
         raise DecisionError("evidence must contain a submission event")
     state = INITIAL_STATUS[expected.verdict]
     review_event = None
+    bound_review = schema >= REVIEW_BINDING_SCHEMA
+    previous_time = None
     for index, event in enumerate(events):
         name = event.get("event") if isinstance(event, Mapping) else None
         fields = {"event", "at", "reviewer", "note"} if name == "CANCELLED" else {"event", "at"}
+        if bound_review and name == "CANCELLED":
+            fields.add("decision_sha256")
         event = _fields(event, fields)
-        at = _timestamp(event["at"])
+        at = event["at"]
+        if bound_review:
+            event_time = _event_time(at)
+            if previous_time is not None and event_time < previous_time:
+                raise RecordMismatch("event timestamps are out of order")
+            previous_time = event_time
+        else:
+            _timestamp(at)
         if index == 0:
             if name != "SUBMITTED" or at != raw["created_at"]:
                 raise DecisionError("first event must match submission time")
@@ -184,6 +222,8 @@ def _check_record(record):
                 raise RecordMismatch("cancelling reviewer is not authorized by the frozen policy")
             if not isinstance(event["note"], str) or not event["note"].strip():
                 raise DecisionError("cancellation must contain a nonempty reason")
+            if bound_review:
+                _check_review_target(event["decision_sha256"], _review_target_sha256(raw))
             state = Status.CANCELLED.value
         else:
             raise RecordMismatch("event history contains a prohibited transition")
@@ -194,7 +234,10 @@ def _check_record(record):
         if review is not None:
             raise RecordMismatch("review has no corresponding review event")
     else:
-        review = _fields(review, {"decision", "reviewer", "note", "at"})
+        fields = {"decision", "reviewer", "note", "at"}
+        if bound_review:
+            fields.add("decision_sha256")
+        review = _fields(review, fields)
         if review["decision"] != review_event["event"] or review["at"] != review_event["at"]:
             raise RecordMismatch("review does not match its event")
         if schema >= 3 and review["reviewer"] == raw["proposed_by"]:
@@ -203,6 +246,8 @@ def _check_record(record):
             raise RecordMismatch("reviewer is not authorized by the frozen policy")
         if not isinstance(review["note"], str):
             raise DecisionError("review note must be text")
+        if bound_review:
+            _check_review_target(review["decision_sha256"], _review_target_sha256(raw))
     if status == Status.EXECUTED:
         result = Ticket.from_dict(raw["result"], schema)
         action = actions_for(schema).get(proposal.action)
@@ -244,8 +289,7 @@ def replay(envelope: dict, *, reevaluate: bool = True) -> dict:
     """
     raw = _fields(envelope, {"record", "sha256"})
     expected = raw["sha256"]
-    if (not isinstance(expected, str) or len(expected) != 64
-            or any(character not in "0123456789abcdef" for character in expected)):
+    if not isinstance(expected, str) or not _SHA256.fullmatch(expected):
         raise DecisionError("sha256 must be a 64-character digest")
     if digest(raw["record"], jcs=_schema_version(raw["record"]) >= JCS_SCHEMA) != expected:
         raise RecordMismatch("evidence checksum mismatch")

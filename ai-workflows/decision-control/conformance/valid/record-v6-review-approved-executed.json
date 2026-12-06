@@ -1,0 +1,78 @@
+{
+  "record": {
+    "schema_version": 6,
+    "id": "0f6d5c4b-3a29-4817-9605-000000000601",
+    "created_at": "2026-01-15T09:00:00.000000+00:00",
+    "recommendation": {
+      "action": "reassign_ticket",
+      "ticket_id": "T-100",
+      "destination": "engineering",
+      "probability": 0.95,
+      "model": "hand-authored-fixture",
+      "question_version": "routing-question-1",
+      "refused": false
+    },
+    "ticket": {
+      "id": "T-100",
+      "department": "intake",
+      "revision": 0
+    },
+    "policy": {
+      "version": "routing-policy-1",
+      "allowed_destinations": [
+        "support",
+        "engineering"
+      ],
+      "review_destinations": [
+        "engineering"
+      ],
+      "reviewers": [
+        "alice",
+        "bob"
+      ],
+      "min_probability": 0.8
+    },
+    "evaluation": {
+      "verdict": "REVIEW",
+      "reasons": [
+        "destination_requires_review"
+      ]
+    },
+    "status": "EXECUTED",
+    "review": {
+      "decision": "APPROVED",
+      "reviewer": "bob",
+      "note": "checked line one\nline two ✓ 😀",
+      "at": "2026-01-15T09:05:00.000000+00:00",
+      "decision_sha256": "48d237ba2b59dcc03334c9538bc0ac92a5b4b966b4f9f49898a4d9e9c1f83276"
+    },
+    "result": {
+      "id": "T-100",
+      "department": "engineering",
+      "revision": 1
+    },
+    "events": [
+      {
+        "event": "SUBMITTED",
+        "at": "2026-01-15T09:00:00.000000+00:00"
+      },
+      {
+        "event": "APPROVED",
+        "at": "2026-01-15T09:05:00.000000+00:00"
+      },
+      {
+        "event": "EXECUTED",
+        "at": "2026-01-15T09:10:00.000000+00:00"
+      }
+    ],
+    "produced_by": {
+      "name": "decisioncontrol",
+      "version": "0.1.0"
+    },
+    "proposed_by": "alice",
+    "policy_sha256": "44553b3f04e70b699703e1e13062185ecb09158f241e741bb60270898daafe66",
+    "external_policy": null,
+    "external_policy_sha256": null
+  },
+  "sha256": "da2d669c82dc5739fd7fe153dfff179b2e68c7e5d10b772b22559af3174b2c6f"
+}

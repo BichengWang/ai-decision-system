@@ -432,7 +432,7 @@ and results that disagree with the frozen action. Schema 3 and later additionall
 validate the policy digest and forbid proposer review/cancellation of REVIEW decisions.
 Schema 4 differs from schema 3 only in canonicalization: the record `sha256` and
 `policy_sha256` are digests of RFC 8785 (JCS) canonical bytes, and replay rejects
-duplicate object keys (exit 2). New decisions use `schema_version: 5`, which keeps
+duplicate object keys (exit 2). Schema 5 keeps
 schema 4's canonicalization and adds the [action registry](#action-registry) (optional
 ticket `priority`, optional policy `allowed_priorities`/`review_priorities`, and a
 `priority` recommendation member for `set_ticket_priority`) and two required members:
@@ -441,9 +441,8 @@ ticket `priority`, optional policy `allowed_priorities`/`review_priorities`, and
 Schema 4 and earlier readers reject these members. JCS writes
 a whole-number float such as `1.0` as `1`, so never rely on the int/float
 distinction in records; integers beyond 2^53-1, NaN/Infinity and unpaired surrogates
-exit 2. A CANCELLED event has `event`, `at`, `reviewer` and `note` fields.
-Other event shapes remain unchanged. The decision `id` is `str(uuid4())`, generated inside `submit`, never
-taken from the caller. Replay of schema 4 and 5 requires exactly that canonical form (lowercase, hyphenated,
+exit 2. The decision `id` is `str(uuid4())`, generated inside `submit`, never
+taken from the caller. Replay of schema 4 and later requires exactly that canonical form (lowercase, hyphenated,
 `str(UUID(id)) == id`) and exits 2 for any other spelling that `uuid.UUID()` would parse, such as uppercase,
 `urn:uuid:` or braces; the JSON Schema `uuid` pattern is the same lowercase-only pattern.
 
@@ -453,21 +452,40 @@ and accept any decision id that `uuid.UUID()` parses. They do not gain invented 
 Schemas 4 and 5 were never released, so they were tightened before 0.2.0 ships: a hand-written or edited
 v4/v5 record with a non-canonical decision id (uppercase, `urn:uuid:`, braces, no hyphens) now exits 2. Records
 written by the package are unaffected, because it always writes `str(uuid4())`.
-Existing stored v3 and v4 decisions keep their version (including after `approve` or
-`cancel`); only new submissions are v5. The v1-v3 JSON Schemas keep the hyphenated pattern and say so in a `$comment` (a pattern
+Stored decisions keep their version through review and export. The v1-v3 JSON
+Schemas keep the hyphenated pattern and say so in a `$comment` (a pattern
 cannot mirror the reader's `uuid.UUID()` parsing, which differs between Python versions). Cancelling a stored v1 decision
 explicitly promotes that record to v2, preserving its inputs and prior approval. Unknown schema versions are
 rejected (exit 2) rather than silently reinterpreted. Policy-evaluation reports use
 their own schema (1 or 2, above).
 
+#### Schema 6 event times and review binding
+
+New decisions use `schema_version: 6`. Within a record, replay checks that
+`events[].at` is nondecreasing as UTC instants. Equal times are valid. If the
+store clock moves behind the latest event, the attempted transition fails
+before any decision or ticket change is written.
+
+An approval or rejection stores `review.decision_sha256`. A cancellation stores
+`decision_sha256` on the `CANCELLED` event with its reviewer and note. The digest
+is SHA-256 over the RFC 8785 canonical bytes of an object with
+`"type": "decisioncontrol/review-target/v1"`. The object also contains `id`,
+`created_at`, `proposed_by`, `recommendation`, `ticket`, `policy_sha256`,
+`external_policy_sha256` and `evaluation` copied from the record. A copied review
+carrying its original digest fails replay on a different decision. A writer
+who controls the record can recompute both the review digest and the envelope
+checksum. These fields provide structural binding without reviewer authentication.
+Chronology and binding mismatches exit 1. Missing or malformed required fields
+exit 2. The new rules apply to schema 6; schemas 1–5 retain their replay behavior.
+
 ### JSON Schemas and conformance vectors
 
 Every record and evaluation version the readers accept has a JSON Schema 2020-12
-file shipped as package data: `decisioncontrol/schema/record.v{1,2,3,4,5}.json` and
+file shipped as package data: `decisioncontrol/schema/record.v{1,2,3,4,5,6}.json` and
 `evaluation.v{1,2}.json`. They describe the exported envelope (`record`/`report` plus
 `sha256`), state the canonicalization and the covered fields in `$comment`, and set
 `additionalProperties: false` where the readers reject unknown keys. A schema cannot
-express the replay rules (recomputed verdict, lifecycle, reviewer authorization, the
+express the replay rules (recomputed verdict, lifecycle, chronology, review binding, reviewer authorization, the
 per-action recommendation member, the input/request binding, re-evaluation);
 only `replay` checks those. Load them with
 `importlib.resources.files("decisioncontrol") / "schema"`.
@@ -621,9 +639,11 @@ needs the pinned `examples/langgraph/requirements-dev.txt` and skips without it;
 and sets `DECISION_CONTROL_REQUIRE_LANGGRAPH=1` so a missing install fails. CI runs the suite twice, first with neither tool and
 then with the pinned OPA 1.21.2 and Cedar CLI 4.14.0 release binaries (checksum
 verified) and `DECISION_CONTROL_REQUIRE_POLICY_TOOLS=1`, which makes a missing tool
-fail instead of skip. To refresh the OPA and Cedar fixtures run
-`python3 fixtures/policy-engines/record.py` with both tools installed, then
-`python3 conformance/generate.py`.
+fail instead of skip. For a fresh OPA and Cedar recording, run
+`python3 fixtures/policy-engines/record.py --out DIR` with both tools installed and
+an output directory separate from the archive.
+Conformance generation reads the archived schema 5 recordings under
+`fixtures/policy-engines/records/`.
 
 The package has no runtime dependencies or sibling-project imports. Setuptools is
 an installation/build dependency. Repository CI uses the registered
@@ -635,7 +655,7 @@ an installation/build dependency. Repository CI uses the registered
 
 Behavioral tests cover restart-safe review, concurrent local execution, rollback,
 stale decisions, separation of duties, corrupt queue rows, idempotent rejection,
-retryable output failures, v1-v5 replay, the action registry, frozen OPA and Cedar
+retryable output failures, v1-v6 replay, event chronology, review binding, the action registry, frozen OPA and Cedar
 decisions (digest-only, and re-evaluated when the tools are installed), RFC 8785 test
 vectors and every conformance vector. CI builds and validates the wheel, installs it into a fresh environment, then
 runs demo, decision replay, an adverse fixture evaluation, evaluation replay, a rejected
