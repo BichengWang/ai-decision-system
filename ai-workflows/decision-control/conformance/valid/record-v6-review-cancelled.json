@@ -1,0 +1,67 @@
+{
+  "record": {
+    "schema_version": 6,
+    "id": "0f6d5c4b-3a29-4817-9605-000000000602",
+    "created_at": "2026-01-15T09:00:00.000000+00:00",
+    "recommendation": {
+      "action": "reassign_ticket",
+      "ticket_id": "T-100",
+      "destination": "engineering",
+      "probability": 0.95,
+      "model": "hand-authored-fixture",
+      "question_version": "routing-question-1",
+      "refused": false
+    },
+    "ticket": {
+      "id": "T-100",
+      "department": "intake",
+      "revision": 0
+    },
+    "policy": {
+      "version": "routing-policy-1",
+      "allowed_destinations": [
+        "support",
+        "engineering"
+      ],
+      "review_destinations": [
+        "engineering"
+      ],
+      "reviewers": [
+        "alice",
+        "bob"
+      ],
+      "min_probability": 0.8
+    },
+    "evaluation": {
+      "verdict": "REVIEW",
+      "reasons": [
+        "destination_requires_review"
+      ]
+    },
+    "status": "CANCELLED",
+    "review": null,
+    "result": null,
+    "events": [
+      {
+        "event": "SUBMITTED",
+        "at": "2026-01-15T09:00:00.000000+00:00"
+      },
+      {
+        "event": "CANCELLED",
+        "at": "2026-01-15T09:05:00.000000+00:00",
+        "reviewer": "bob",
+        "note": "request withdrawn",
+        "decision_sha256": "a374573b1bc1738b051547b4cfbdce107026941e37badc8c04081b921d2e389d"
+      }
+    ],
+    "produced_by": {
+      "name": "decisioncontrol",
+      "version": "0.1.0"
+    },
+    "proposed_by": "alice",
+    "policy_sha256": "44553b3f04e70b699703e1e13062185ecb09158f241e741bb60270898daafe66",
+    "external_policy": null,
+    "external_policy_sha256": null
+  },
+  "sha256": "322fd3840d05f2e7329aba30c62345ebbd084946f336fe042758fbc02b9ea83f"
+}

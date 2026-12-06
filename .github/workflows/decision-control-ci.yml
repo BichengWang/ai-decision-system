@@ -100,9 +100,10 @@ jobs:
           root = pathlib.Path(sys.argv[1])
           records = sorted((root / "dc-demo").glob("record-*.json"))
           assert len(records) == 4, records
-          check = validator("record.v5.json")
+          check = validator("record.v6.json")
           for path in records:
               check.validate(json.loads(path.read_text(encoding="utf-8")))
+          check = validator("record.v5.json")
           for path in sorted(pathlib.Path("fixtures/policy-engines/records").glob("*.json")):
               check.validate(json.loads(path.read_text(encoding="utf-8")))
           validator("evaluation.v2.json").validate(

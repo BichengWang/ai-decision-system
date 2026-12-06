@@ -44,11 +44,11 @@ expect_code 0 "$cli" replay --record priority-record.json
 import json
 from importlib import resources
 names = sorted(path.name for path in (resources.files("decisioncontrol") / "schema").iterdir())
-expected = sorted([f"record.v{n}.json" for n in (1, 2, 3, 4, 5)] + [f"evaluation.v{n}.json" for n in (1, 2)])
+expected = sorted([f"record.v{n}.json" for n in (1, 2, 3, 4, 5, 6)] + [f"evaluation.v{n}.json" for n in (1, 2)])
 assert names == expected, names
 for name in names:
     assert json.loads((resources.files("decisioncontrol") / "schema" / name).read_text(encoding="utf-8"))["$id"].endswith("/" + name)
-assert json.load(open("demo/record-review.json"))["record"]["schema_version"] == 5
+assert json.load(open("demo/record-review.json"))["record"]["schema_version"] == 6
 assert json.load(open("gated/evaluation.json"))["report"]["schema_version"] == 2
 PY
 if [ -n "$conformance" ]; then

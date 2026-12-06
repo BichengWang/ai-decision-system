@@ -55,7 +55,8 @@ try {
     const record = read(args[0]);
     const known = ["schema_version", "input", "decision", "label", "label_sha256", "input_sha256"];
     if (record.schema_version !== 1 || Object.keys(record).some((key) => !known.includes(key))) code = 2;
-    else code = sha(canonicalizeRfc8785(record.input)) === record.input_sha256 && sha(canonicalizeRfc8785(record.label)) === record.label_sha256
+    else code = sha(canonicalizeRfc8785(record.input)) === record.input_sha256
+      && sha(canonicalizeRfc8785([record.label, record.input_sha256])) === record.label_sha256
       && record.decision === (record.input.a > 0 ? "ship" : "hold") ? 0 : 1;
   }
 } catch {
@@ -65,13 +66,16 @@ process.exit(code);
 `;
 
 const INPUT = '{"a":1,"b":"x"}';
-const record = (fields) => JSON.stringify({ schema_version: 1, input: JSON.parse(INPUT), decision: "ship", label: "l", label_sha256: sha('"l"'), input_sha256: sha(INPUT), ...fields });
+const INPUT_SHA256 = sha(INPUT);
+const record = (fields) => JSON.stringify({ schema_version: 1, input: JSON.parse(INPUT), decision: "ship",
+  label: "l", label_sha256: sha(JSON.stringify(["l", INPUT_SHA256])), input_sha256: INPUT_SHA256, ...fields });
 const SOURCE = '{"n":2,"note":"x"}\n';
 const REPORT = `{"count":2,"items":["a","b"],"source_sha256":"${sha(SOURCE)}"}\n`;
 // The digests the stub checks that the manifest does not declare.
 const DEMO_EMBEDDED = {
   demo: [
-    { document: ".", value: "/label_sha256", what: "RFC 8785 SHA-256 of the label", derive: (document) => document.label },
+    { document: ".", value: "/label_sha256", what: "RFC 8785 SHA-256 of the label and input digest",
+      derive: (document) => [document.label, document.input_sha256], after: ["/input_sha256"] },
     { document: "report.json", value: "/source_sha256", what: "SHA-256 of source.json", covers_file: "source.json" },
   ],
 };
@@ -241,7 +245,7 @@ describe("evaluate with a stub verifier", () => {
     for (const heading of ["## (a)", "## (b)", "## (c)", "## Record sizes", "## (d)"]) assert.ok(markdown.includes(heading), heading);
     assert.match(markdown, /\| \*\*All\*\* \| \| 2 \| 10 \| \*\*10\/10 \(100\.0%\)\*\* \| \*\*4\/10 \(40\.0%\)\*\* \|/);
     assert.match(markdown, /Digests detect change, not forgery/);
-    assert.match(markdown, /`\/label_sha256` \| RFC 8785 SHA-256 of the label \| yes/);
+    assert.match(markdown, /`\/label_sha256` \| RFC 8785 SHA-256 of the label and input digest \| yes/);
     assert.match(markdown, /### Hash \+ JSON Schema baseline on the edited records/);
     assert.match(markdown, /Stale:\n\n\| Project \| Record type \| Edits \|[^\n]*\n[^\n]*\n(?:[^\n]*\n)*?\| \*\*All\*\* \| \| 10 \| 8 \| 10 \| 2 \| 0 \| 8 \| 0 \|/);
     assert.match(markdown, /Resealed:\n\n(?:[^\n]*\n)*?\| \*\*All\*\* \| \| 10 \| 1 \| 4 \| 4 \| 1 \| 0 \| 5 \|/);
@@ -279,7 +283,8 @@ test("the repository's vectors: forms follow the schema version, and every 64-he
   const { vectors } = await loadVectors(REPOSITORY);
   const forms = canonicalForms(vectors);
   const record = forms.get("decision-control\0record\0/sha256");
-  assert.deepEqual([1, 2, 3, 4, 5].map((version) => record.get(version)), ["python-json-v1", "python-json-v1", "python-json-v1", "rfc8785", "rfc8785"]);
+  assert.deepEqual([1, 2, 3, 4, 5, 6].map((version) => record.get(version)),
+    ["python-json-v1", "python-json-v1", "python-json-v1", "rfc8785", "rfc8785", "rfc8785"]);
   assert.deepEqual(await unaccountedDigests(vectors.filter((vector) => vector.expect === "valid")), []);
 });
 
