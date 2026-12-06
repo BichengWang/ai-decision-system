@@ -38,27 +38,27 @@ pdflatex paper && bibtex paper && pdflatex paper && pdflatex paper
 For the anonymous PDF run the same four commands on `paper-anonymous`; on Overleaf, choose `paper-anonymous.tex` as the main document.
 
 - Only tectonic builds were made. No pdfLaTeX build has been checked, and package versions differ, so re-check the page count on the PDF you submit.
-- The main text has to end on page 4. In the tectonic build with the kit it ends 0.87 down the right column of page 4, and 0.92 in the anonymous build, which loses lines to the kit's review notice on page 1 and to the longer withheld-URL text. Filler lines added after the last paragraph show room for 8 more lines in the named build and 5 in the anonymous one (2026-11-29). The columns are stretched to the bottom, so measure with filler lines, not by eye.
+- The tracked PDF has four main-text pages plus references and an appendix. The Bench2Evidence call does not say those extra pages are exempt; use a self-contained PDF within the selected track’s total page range unless the organizers confirm otherwise.
 - The fallback layout without the kit files is only an approximation: it runs about 11 lines onto page 5 (and 13 pages in all, against 12 with the kit). Check the page limit on a build with the kit.
 - Keep the sources ASCII. With the kit's Type 1 fonts under tectonic, a typed dash or curly quote is dropped without an error.
 - `paper.tex` contains three guarded shims for tectonic and a fallback preamble. pdfLaTeX skips the shims. Remove both blocks if a venue wants the kit preamble untouched.
 - `\nocopyright` removes the AAAI copyright line in the named build, as AAAI asks for workshop papers. Delete that line for an AAAI Press publication.
 
-## Open calls this format fits (checked 2026-11-29)
+## Bench2Evidence submission requirements
 
-Dates are "anywhere on earth" unless a time zone is given. Check the page again before relying on it.
+Use the organizer’s call and the [OpenReview submission form](https://openreview.net/group?id=AAAI.org/2027/Bridge/Bench2Evidence), not the general AAAI bridge dates.
 
 | Call | Due | Length | Review | Proceedings |
 | --- | --- | --- | --- | --- |
-| [Bench2Evidence bridge](https://bench-to-evidence.github.io/), AAAI-27 B2 | 2026-12-01; the OpenReview form closes 2026-12-02 11:59 UTC | short papers of 2 to 4 pages in the AAAI-27 kit; whether references and an appendix count is not stated | not stated; authors are visible to the venue on OpenReview | non-archival; the form fixes the license at CC BY 4.0 and asks for two consents |
+| [Bench2Evidence bridge](https://bench-to-evidence.github.io/), AAAI-27 B2 | 2026-12-07 23:59 AoE; 2026-12-08 11:59 UTC / 19:59 Taipei in OpenReview | short 2–4 pages; full 6–8 pages; AAAI-27 format | review anonymity not stated; authors are visible to the venue on OpenReview | non-archival; the form fixes the license at CC BY 4.0 and asks for two consents |
 
-The bridge meets in Montreal on 2027-02-16 and 02-17, and an author must present in person with AAAI-27 registration. Loyal Agents (AAAI-27 W27) closed on 2026-11-27 and Deployable AI (W12) on 2026-11-20. The calls that the longer study, P-038, targets are listed in [decisions](../../.plan/decisions.md), entry of 2026-11-29.
+The bridge meets in Montréal on February 16–17, 2027. An author or colleague may present but must be there in person and registered with AAAI-27. If nobody can attend, the remote statement of interest is a different track, not a remote presentation option. The longer P-038 study has its own [plan and venue targets](../../.plan/decisions.md).
 
 ## Before submitting
 
 - **Author block.** See the owner action at the top of this page.
-- **Results commit.** The results the paper reports name commit `56cdcd0` on main; #324 regenerated them there, with every count unchanged. Merge #324 before submitting, so that the repository link shows them.
-- **OpenReview.** Every author needs an active profile. The Loyal Agents page says a profile without an institutional email can take up to two weeks to be approved.
+- **Results commit.** The paper uses the [published offline evaluation](../../scripts/conformance/results/RESULTS.md), regenerated at `56cdcd0` in [#324](https://github.com/BichengWang/ai-decision-system/pull/324). The [later rewrite study](../../scripts/conformance/rewrite-study/PROTOCOL.md) is separate; do not combine its denominators or claim its results in P-037.
+- **OpenReview.** Every author needs an active profile. Confirm approval to share author emails with the program chairs and to release the PDF and author names publicly if accepted. A non-archival submission is not a private submission.
 - **Use of AI tools.** Follow the venue's rule and add the statement it asks for. AAAI's publications policy says the use of an AI system in developing a publication "is only allowed if its role is properly documented in the manuscript"; the AAAI-27 call says authors "remain fully responsible for all submitted material".
 - **Double-blind venues.** The anonymous build hides the authors, the two URLs and the commit ids. The package names, command names, file paths and quoted program output (for example the message the chained example prints) still identify the repository.
 - **Cited drafts.** The Internet-Drafts are works in progress and are revised often; the Farley draft moved to revision 04 on 2026-11-22 and is cited at 04. Re-check each draft's latest revision, and whether the arXiv preprints have since been published.
