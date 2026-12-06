@@ -70,7 +70,7 @@ def policy(version="routing-policy-1", minimum=0.8):
 
 def make_record(schema, *, kind, record_id, destination="support", probability=0.95, minimum=0.8,
                 policy_version="routing-policy-1", note=""):
-    """Build a record for one lifecycle ``kind`` under ``schema`` (1-5)."""
+    """Build a record for one lifecycle kind under the requested schema."""
     ticket = {"id": "T-100", "department": "intake", "revision": 0}
     review = None
     result = None
@@ -112,6 +112,15 @@ def make_record(schema, *, kind, record_id, destination="support", probability=0
                        "proposed_by": "alice", "policy_sha256": sha256(canonical(frozen, form))})
     if schema >= 5:
         record.update({"external_policy": None, "external_policy_sha256": None})
+    if schema == 6:
+        target = {"type": "decisioncontrol/review-target/v1"}
+        for key in ("id", "created_at", "proposed_by", "recommendation", "ticket",
+                    "policy_sha256", "external_policy_sha256", "evaluation"):
+            target[key] = record[key]
+        if review is not None:
+            review["decision_sha256"] = sha256(canonicalize(target))
+        if kind == "cancelled":
+            events[-1]["decision_sha256"] = sha256(canonicalize(target))
     return record
 
 
@@ -166,6 +175,8 @@ def uuid(number):
 
 # (stem, schema, kwargs) for every valid record vector
 VALID_RECORDS = [
+    ("record-v6-review-approved-executed", 6, dict(kind="approved", record_id=uuid(601), destination="engineering", note=NOTE)),
+    ("record-v6-review-cancelled", 6, dict(kind="cancelled", record_id=uuid(602), destination="engineering")),
     ("record-v4-allow-executed", 4, dict(kind="allow", record_id=uuid(401))),
     ("record-v4-review-approved-executed", 4, dict(kind="approved", record_id=uuid(402), destination="engineering", note=NOTE)),
     ("record-v4-review-cancelled", 4, dict(kind="cancelled", record_id=uuid(403), destination="engineering")),
@@ -191,6 +202,8 @@ VALID_RECORDS = [
 ]
 
 VALID_NOTES = {
+    "record-v6-review-approved-executed": "Schema 6 approval binds the review to the frozen decision before execution",
+    "record-v6-review-cancelled": "Schema 6 cancellation binds the reviewer-authorized event to the frozen decision",
     "record-v5-allow-executed": "Schema 5 ALLOW decision without an external policy: external_policy and external_policy_sha256 are null; the checksum and policy_sha256 are RFC 8785 digests",
     "record-v5-review-approved-executed": "Schema 5 REVIEW decision approved by a reviewer other than the proposer; review note has a newline, a BMP symbol and a non-BMP character",
     "record-v5-review-pending": "Schema 5 REVIEW decision still pending, no review and no result",
@@ -319,6 +332,12 @@ def tampered_records():
     def external_digest(record):
         record["external_policy_sha256"] = sha256(canonicalize(record["external_policy"]))
 
+    add("record-v6-backwards-execution", "record-v6-review-approved-executed",
+        last_event("at", T0), recompute=True,
+        note="Move execution before approval and recompute the outer checksum; the event sequence still has valid transitions")
+    add("record-v6-review-target-mismatch", "record-v6-review-approved-executed",
+        set_path("id", uuid(603)), recompute=True,
+        note="Change the decision ID and recompute the outer checksum while keeping the review's original decision_sha256")
     add("record-v5-review-note-edit-stale-checksum", "record-v5-review-approved-executed",
         set_path("review", "note", "approved without reading"), recompute=False,
         note="Edit review.note after exporting; the original checksum is left in place")
@@ -453,6 +472,11 @@ def noncanonical_id_vectors(version, record, documents):
 def invalid_records():
     """(name, text, documents) for invalid record vectors (replay exits 2)."""
     out = []
+    v6 = base_record("record-v6-review-approved-executed")
+    del v6["review"]["decision_sha256"]
+    out.append(("record-v6-missing-review-target", pretty(envelope(v6)),
+                [{"path": ".", "schema": f"{SCHEMA_DIR}/record.v6.json", "schema_valid": False}],
+                "Remove review.decision_sha256 and recompute the outer checksum; schema 6 requires the review target"))
     v4 = base_record("record-v4-allow-executed")
     good = envelope(v4)
     text = pretty(good)
@@ -478,10 +502,10 @@ def invalid_records():
     out.append(("record-v4-not-json", text[: len(text) // 2], None,
                 "Valid schema 4 document truncated in the middle"))
     future = deepcopy(v4)
-    future["schema_version"] = 6
+    future["schema_version"] = 7
     out.append(("record-v4-unsupported-schema-version", pretty(rehash_any(future)),
                 [{"path": ".", "schema": schema4, "schema_valid": False}],
-                "schema_version set to 6 and the checksum recomputed; unknown schemas are rejected, not reinterpreted"))
+                "schema_version set to 7 and the checksum recomputed; unknown schemas are rejected, not reinterpreted"))
     string_version = deepcopy(v4)
     string_version["schema_version"] = "4"
     out.append(("record-v4-schema-version-string", pretty(rehash_any(string_version)),
@@ -528,9 +552,9 @@ def invalid_records():
     out.append(("record-v5-not-json", text5[: len(text5) // 2], None,
                 "Valid schema 5 document truncated in the middle"))
     future5 = deepcopy(v5)
-    future5["schema_version"] = 6
+    future5["schema_version"] = 7
     out.append(("record-v5-unsupported-schema-version", pretty(rehash_any(future5)), document5,
-                "schema_version set to 6 and the checksum recomputed; unknown schemas are rejected, not reinterpreted"))
+                "schema_version set to 7 and the checksum recomputed; unknown schemas are rejected, not reinterpreted"))
     string5 = deepcopy(v5)
     string5["schema_version"] = "5"
     out.append(("record-v5-schema-version-string", pretty(rehash_any(string5)), document5,

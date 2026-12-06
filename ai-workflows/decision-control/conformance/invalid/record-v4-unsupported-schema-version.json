@@ -1,6 +1,6 @@
 {
   "record": {
-    "schema_version": 6,
+    "schema_version": 7,
     "id": "0f6d5c4b-3a29-4817-9605-000000000401",
     "created_at": "2026-01-15T09:00:00.000000+00:00",
     "recommendation": {
@@ -62,5 +62,5 @@
     "proposed_by": "alice",
     "policy_sha256": "44553b3f04e70b699703e1e13062185ecb09158f241e741bb60270898daafe66"
   },
-  "sha256": "199a21799f1d200a1d5d1e475bccd68f097136971ec1c486ff3ac0566f30e297"
+  "sha256": "db7feb9477087c63fc74ec06313a91d810701c1500d2e6ec162f7b6967a53613"
 }

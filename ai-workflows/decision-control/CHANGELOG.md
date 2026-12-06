@@ -11,17 +11,17 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 Breaking for anything that reads new records or opens an upgraded database with 0.1.0; no command or option
 of 0.1.0 was removed.
 
-- **New default record schemas.** New decisions are stored and exported as schema 5 (RFC 8785
+- **New default record schemas.** New decisions are stored and exported as schema 6 (RFC 8785
   canonicalization, plus the action-registry members and the required `external_policy` and
   `external_policy_sha256`, null without an external decision). New evaluation reports are schema 2. A 0.1.0
-  `decision-control replay` rejects schemas 4 and 5 (and evaluation schema 2) as unsupported, so pin 0.2.0
+  `decision-control replay` rejects schemas 4–6 (and evaluation schema 2) as unsupported, so pin 0.2.0
   wherever new records are checked. `evaluate_cases(..., schema_version=2)` selects the report schema.
 - **One-way store migration.** SQLite store schema 2 adds a nullable `tickets.priority` column. A store
   schema 1 database (0.1.0) is upgraded in place the first time 0.2.0 opens it; existing rows and records are
   unchanged, but 0.1.0 then refuses the database. Copy the file first if you may need to go back.
 - **Old records keep their rules.** Records and reports of schema 4 and earlier still replay under their
   original rules and canonicalization, keep `reassign_ticket` as the only action and reject the schema 5
-  members. Stored schema 3 and 4 decisions keep their schema through review, cancellation and export.
+  members. Stored schema 3–5 decisions keep their schema through review, cancellation and export.
   `evaluate` and its reports still score `reassign_ticket` only.
 - **Exit code.** A record or report with an unsupported or non-integer `schema_version` now exits 2 before its
   checksum is examined (previously a bad checksum could exit 1 first).
@@ -29,8 +29,8 @@ of 0.1.0 was removed.
   decision re-evaluates it when `opa` or `cedar` is on PATH and exits 1 on disagreement; otherwise it exits 0,
   prints `policy NOT re-evaluated` on stderr and verifies the digests only. `replay
   --require-reevaluation` exits 2 instead. Records without an external policy are unaffected.
-- **Stricter schema 4 and 5 and evaluation schema 2 parsing.** Replay rejects duplicate object keys, non-finite
-  numbers, integers beyond 2^53-1 and unpaired surrogates (exit 2). Replay of schema 4 and 5 records also
+- **Stricter record schema 4–6 and evaluation schema 2 parsing.** Replay rejects duplicate object keys, non-finite
+  numbers, integers beyond 2^53-1 and unpaired surrogates (exit 2). Replay of schema 4–6 records also
   rejects a decision `id` that is not the canonical lowercase hyphenated UUID (`str(UUID(id)) == id`; uppercase,
   `urn:uuid:`, braces and unhyphenated spellings exit 2), and their JSON Schema `uuid` pattern is lowercase-only
   to match. Schemas 1-3 keep the 0.1.0 reader, which accepts anything `uuid.UUID()` parses; their schemas keep
@@ -39,6 +39,8 @@ of 0.1.0 was removed.
   3, the commands and options of 0.1.0.
 
 ### Added
+- Exported record schema 6 with nondecreasing event times and a `decision_sha256` binding
+  on approvals, rejections, and cancellations. Schemas 1–5 retain their replay rules.
 - Exported record schema 5 (RFC 8785, like schema 4) with the action-registry members and two required
   members, `external_policy` and `external_policy_sha256`; JSON Schema `record.v5.json`.
 - Exported record schema 4 and `evaluation.json` schema 2: checksums (and the record `policy_sha256`) are

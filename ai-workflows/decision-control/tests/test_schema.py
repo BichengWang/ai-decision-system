@@ -42,8 +42,8 @@ class SchemaValidationTests(unittest.TestCase):
             with self.subTest(name=name):
                 validator(name)
 
-    def test_demo_records_validate_as_schema_five(self):
-        check = validator("record.v5.json")
+    def test_demo_records_validate_as_schema_six(self):
+        check = validator("record.v6.json")
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "demo"
             run_demo(out)
@@ -53,7 +53,7 @@ class SchemaValidationTests(unittest.TestCase):
                 document = json.loads(path.read_text(encoding="utf-8"))
                 with self.subTest(path=path.name):
                     check.validate(document)
-                    self.assertEqual(document["record"]["schema_version"], 5)
+                    self.assertEqual(document["record"]["schema_version"], 6)
                     self.assertEqual(document["record"]["produced_by"]["version"], __version__)
 
     def test_evaluation_output_validates_as_schema_two(self):
@@ -76,7 +76,7 @@ class SchemaValidationTests(unittest.TestCase):
         for version in (1, 2):
             document = json.loads((FIXTURES / f"approved-v{version}.json").read_text(encoding="utf-8"))
             validator(f"record.v{version}.json").validate(document)
-            for other in (3, 4, 5):
+            for other in (3, 4, 5, 6):
                 with self.subTest(fixture=version, schema=other):
                     self.assertFalse(validator(f"record.v{other}.json").is_valid(document))
 

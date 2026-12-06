@@ -12,8 +12,8 @@ from typing import Iterator
 from uuid import uuid4
 
 from . import __version__
-from .actions import CURRENT_SCHEMA, actions_for
-from .evidence import _validate_record, digest, parse_record
+from .actions import CURRENT_SCHEMA, REVIEW_BINDING_SCHEMA, actions_for
+from .evidence import _event_time, _review_target_sha256, _validate_record, digest, parse_record
 from .models import (
     DecisionError,
     Recommendation,
@@ -29,6 +29,14 @@ from .policy import INITIAL_STATUS, combine, evaluate
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="microseconds")
+
+
+def _transition_time(record: dict) -> str:
+    at = _now()
+    if (record["schema_version"] >= REVIEW_BINDING_SCHEMA
+            and _event_time(at) < _event_time(record["events"][-1]["at"])):
+        raise StateError("Clock time precedes the latest decision event")
+    return at
 
 
 STORE_SCHEMA_VERSION = 2
@@ -278,8 +286,11 @@ class TicketStore:
                 return record
             if record["status"] != Status.PENDING_REVIEW.value:
                 raise StateError(f"Cannot record {decision.lower()} review in state {record['status']}")
-            at = _now()
-            record["review"] = {"decision": decision, "reviewer": reviewer, "note": note, "at": at}
+            at = _transition_time(record)
+            review = {"decision": decision, "reviewer": reviewer, "note": note, "at": at}
+            if record["schema_version"] >= REVIEW_BINDING_SCHEMA:
+                review["decision_sha256"] = _review_target_sha256(record)
+            record["review"] = review
             record["status"] = Status.READY.value if decision == "APPROVED" else Status.REJECTED.value
             record["events"].append({"event": decision, "at": at})
             self._save(record)
@@ -307,10 +318,11 @@ class TicketStore:
                 raise StateError(f"Cannot cancel decision in state {record['status']}")
             if record["schema_version"] == 1:
                 record["schema_version"] = 2
+            event = {"event": "CANCELLED", "at": _transition_time(record), "reviewer": reviewer, "note": note}
+            if record["schema_version"] >= REVIEW_BINDING_SCHEMA:
+                event["decision_sha256"] = _review_target_sha256(record)
             record["status"] = Status.CANCELLED.value
-            record["events"].append({
-                "event": "CANCELLED", "at": _now(), "reviewer": reviewer, "note": note,
-            })
+            record["events"].append(event)
             self._save(record)
             return record
 
@@ -325,7 +337,7 @@ class TicketStore:
             frozen_ticket = Ticket.from_dict(record["ticket"], schema)
             recommendation = Recommendation.from_dict(record["recommendation"], schema)
             current = self._get_ticket(frozen_ticket.id)
-            at = _now()
+            at = _transition_time(record)
             if current != frozen_ticket:
                 record["status"] = Status.STALE.value
                 record["events"].append({"event": "STALE", "at": at})

@@ -464,6 +464,12 @@ class SubmitExternalPolicyTests(unittest.TestCase):
         policy = RoutingPolicy("p", ("support", "engineering"), (), ("bob",))
         record = self.store.submit(proposal, policy, "alice", review)
         self.assertEqual((record["evaluation"]["verdict"], record["status"]), ("REVIEW", "PENDING_REVIEW"))
+        approved = self.store.approve(record["id"], "bob")
+        envelope = export_record(approved)
+        self.assertTrue(replay(envelope, reevaluate=False)["valid"])
+        edited = refreeze(envelope, lambda frozen: frozen.update(decision_id="another-log-entry"))
+        with self.assertRaisesRegex(RecordMismatch, "decision_sha256 does not match"):
+            replay(edited, reevaluate=False)
 
 
 class BindingCompletenessTests(unittest.TestCase):
@@ -669,8 +675,39 @@ class FreezeCliTests(unittest.TestCase):
         authorize.assert_not_called()
 
 
-@unittest.skipUnless(HAVE_OPA and HAVE_CEDAR, "opa and cedar are required")
 class RecorderTests(unittest.TestCase):
+    def test_the_recorder_refuses_to_write_over_the_archive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive = root / "fixtures" / "policy-engines"
+            archive.mkdir(parents=True)
+            recorder = archive / "record.py"
+            shutil.copyfile(FIXTURES / "record.py", recorder)
+            alias = root / "archive-alias"
+            alias.symlink_to(archive, target_is_directory=True)
+            links = {
+                "records": archive / "records",
+                "tool-versions.txt": archive / "tool-versions.txt",
+                "opa/decision-log.jsonl": archive / "opa" / "decision-log.jsonl",
+                "cedar/cedar-reassign-allow-executed.authorize.txt": archive / "cedar" / "archived-response",
+            }
+            linked_outputs = []
+            for index, (name, target) in enumerate(links.items()):
+                destination = root / f"linked-output-{index}"
+                link = destination / name
+                link.parent.mkdir(parents=True)
+                link.symlink_to(target, target_is_directory=name == "records")
+                linked_outputs.append(str(destination))
+            environment = {**os.environ, "PYTHONPATH": str(FIXTURES.parents[1]), "PATH": str(root / "no-tools")}
+            for output in (".", str(alias), "new-recording", *linked_outputs):
+                with self.subTest(output=output):
+                    result = subprocess.run([sys.executable, str(recorder), "--out", output], cwd=archive,
+                                            env=environment, capture_output=True, text=True, timeout=10)
+                    self.assertEqual(result.returncode, 2, result.stderr)
+                    self.assertIn("archived schema 5 fixture directory", result.stderr)
+                    self.assertEqual(sorted(path.name for path in archive.iterdir()), ["record.py"])
+
+    @unittest.skipUnless(HAVE_OPA and HAVE_CEDAR, "opa and cedar are required")
     def test_the_recorder_runs_into_a_new_directory_and_its_records_replay(self):
         with tempfile.TemporaryDirectory() as tmp:
             done = subprocess.run([sys.executable, str(FIXTURES / "record.py"), "--out", tmp],

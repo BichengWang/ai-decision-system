@@ -83,7 +83,7 @@ class ManifestTests(unittest.TestCase):
                     self.assertTrue((PROJECT / document["schema"]).is_file())
                     name = Path(document["schema"]).name
                     coverage.add((vector["expect"], name))
-        for name in ("record.v4.json", "record.v5.json", "evaluation.v2.json"):
+        for name in ("record.v4.json", "record.v5.json", "record.v6.json", "evaluation.v2.json"):
             for expect in EXIT:
                 self.assertIn((expect, name), coverage)
         for name in ("record.v1.json", "record.v2.json", "record.v3.json", "evaluation.v1.json"):

@@ -131,7 +131,7 @@ class TicketStoreTests(unittest.TestCase):
         approved = self.store.approve(decision_id, "alice", "Reviewed constraints.\nApprouvé")
         self.assertEqual(approved["status"], "READY")
         self.assertEqual(self.event_names(approved), ["SUBMITTED", "APPROVED"])
-        self.assertEqual(approved["review"], {
+        self.assertEqual({key: value for key, value in approved["review"].items() if key != "decision_sha256"}, {
             "decision": "APPROVED", "reviewer": "alice",
             "note": "Reviewed constraints.\nApprouvé", "at": approved["events"][1]["at"],
         })

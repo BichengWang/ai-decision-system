@@ -207,9 +207,21 @@ const cedarProposal = (document) => {
   return { action: record?.recommendation?.action, proposed_by: record?.proposed_by, ticket: record?.ticket, recommendation: record?.recommendation };
 };
 
+const reviewTarget = ({ record }) => {
+  const { id, created_at, proposed_by, recommendation, ticket, policy_sha256, external_policy_sha256, evaluation } = record;
+  return { type: "decisioncontrol/review-target/v1", id, created_at, proposed_by, recommendation, ticket,
+    policy_sha256, external_policy_sha256, evaluation };
+};
+
 export const EMBEDDED_DIGESTS = {
   "decision-control": [
     { document: ".", value: "/record/external_policy/request/context/proposal_sha256", what: "RFC 8785 SHA-256 of the proposal a Cedar decision is bound to", derive: cedarProposal },
+    // Cancellation can follow submission directly or follow approval.
+    ...["/record/review", "/record/events/1", "/record/events/2"].map((pointer) => ({
+      document: ".", value: `${pointer}/decision_sha256`,
+      what: "RFC 8785 SHA-256 of the frozen decision a reviewer acted on",
+      derive: reviewTarget, after: ["/record/policy_sha256", "/record/external_policy_sha256"],
+    })),
   ],
   "jev-decision": [
     { document: "evaluation.json", value: "/calibration/sha256", what: "SHA-256 of calibration.json", covers_file: "calibration.json" },
@@ -431,14 +443,19 @@ function seal(document, tokens, covered, form) {
 
 // A file vector: every leaf except digests, declared or embedded. Written back in python-json-v1
 // form, which keeps every integer an integer and every float a float for the Python readers.
-// Resealing recomputes the embedded digests first (they sit inside what the declared ones cover),
-// then the declared ones innermost first, each in the form the edited schema_version requires.
+// Resealing orders declared digests innermost first, with derived digests before the digests
+// covering them and after any declared inputs. The edited schema_version selects the form.
 function fileTasks(vector, bytes, { forms, embedded }) {
   const document = parseJson(decodeUtf8(bytes), { number: rawNumber });
   const declared = vector.spec.digests ?? [];
   const derived = (embedded[vector.project] ?? []).filter((rule) => rule.document === "." && rule.derive && present(lookup(document, rule.value)));
   const digestLeaves = new Set([...declared, ...derived].map((digest) => digest.value));
   const order = [...declared].sort((a, b) => pointerTokens(b.value).length - pointerTokens(a.value).length);
+  const sealOrder = [...derived.filter((rule) => !rule.after), ...order];
+  for (const rule of derived.filter((rule) => rule.after)) {
+    const index = sealOrder.findLastIndex((digest) => rule.after.includes(digest.value));
+    sealOrder.splice(index + 1, 0, rule);
+  }
   const schema = schemaVersionOf(vector);
   const versionAt = schema === null ? null : versionTokens(document, schema.version);
   const name = path.basename(vector.abs);
@@ -452,13 +469,12 @@ function fileTasks(vector, bytes, { forms, embedded }) {
       if (mode === "resealed") {
         const edited = versionAt === null ? undefined : lookup(document, toPointer(versionAt));
         const version = edited instanceof RawNumber && INTEGER_LITERAL.test(edited.text) ? Number(edited.text) : undefined;
-        const steps = [
-          ...derived.map((rule) => [rule.value, () => rule.derive(document), "rfc8785"]),
-          ...order.map((digest) => [digest.value, () => withoutMembers(resolvePointer(document, digest.covers), digest.exclude ?? []),
-            forms.get(`${vector.project}\0${schema?.family}\0${digest.value}`)?.get(version) ?? digest.canonicalization]),
-        ];
-        for (const [pointer, covered, form] of steps) {
-          const restore = seal(document, pointerTokens(pointer), covered(), form);
+        for (const digest of sealOrder) {
+          const covered = digest.derive ? digest.derive(document)
+            : withoutMembers(resolvePointer(document, digest.covers), digest.exclude ?? []);
+          const form = digest.derive ? "rfc8785"
+            : forms.get(`${vector.project}\0${schema?.family}\0${digest.value}`)?.get(version) ?? digest.canonicalization;
+          const restore = seal(document, pointerTokens(digest.value), covered, form);
           if (restore === null) unsealable = true;
           else undo.push(restore);
         }
@@ -1039,7 +1055,7 @@ export function renderMarkdown(result) {
   add("", "## (c) Single-leaf mutations", "");
   add("Every JSON leaf of every valid vector is changed once: integer +1, float +0.125 (x2 when |x| >= 1e6), string + `x`, boolean flipped, null to `x`. The edited record goes through its verifier; *detected* means an exit code other than 0.", "");
   add("- **Stale** leaves every digest as it was.");
-  add("- **Resealed** recomputes every digest the verifier checks, as someone who edits a record and re-hashes it would. The embedded digests below come first, then the manifest's digests, innermost first. Each digest uses the canonical form the edited record's `schema_version` requires; which version uses which form is learned from the valid vectors, so an edit from decision-control record schema 3 to 4 is resealed in RFC 8785. In a directory vector, the SHA-256s in `provenance.json` come last.");
+  add("- **Resealed** recomputes every digest the verifier checks, as someone who edits a record and re-hashes it would. Digests are recomputed after the digests they cover or use as inputs. Each digest uses the canonical form the edited record's `schema_version` requires; which version uses which form is learned from the valid vectors, so an edit from decision-control record schema 3 to 4 is resealed in RFC 8785. In a directory vector, the SHA-256s in `provenance.json` come last.");
   add("- Resealing rewrites digests, not copies. An OPA input or a Cedar request repeats parts of the proposal, so an edit to a repeated field is caught by that comparison.");
   add("- Digest fields, declared or embedded, are not mutated. In directory vectors only JSON files in compact sorted form are mutated; JSONL files and `provenance.json` are not.", "");
   add("Digests the verifiers check that the manifests do not declare:", "", "| Project | Document | Digest | Of | Resealed and checked by the baseline |", "| --- | --- | --- | --- | --- |");
@@ -1073,7 +1089,7 @@ export function renderMarkdown(result) {
 
   add("", "### What the mutation rates show, and what they do not", "");
   add("- Digests detect change, not forgery: whoever edits a record can recompute its hashes ([DECISION_RECORDS.md](../../../docs/DECISION_RECORDS.md#compatibility-and-limits)). A resealed edit is caught when replay recomputes something from the edited field, or finds that it no longer matches a copy elsewhere in the record.");
-  add("- Fields no recomputation depends on stay bound only by a signature (`--require-signature`): free text such as review and event notes or question instructions, caller-supplied labels such as `recommendation.model`, `question_version`, `proposed_by` and `produced_by.version`, inputs whose edit leaves the recomputed verdict unchanged, and `schema_version` where the next version reads the same record and the edit is resealed in that version's canonical form. The lists above name them for this corpus.");
+  add("- A signature over the original bytes (`--require-signature`) detects edits that pass after resealing, such as changes to review notes or to fields whose internal digests can be recomputed. For example, Decision Control schema 6 binds `recommendation.model` to the review, and resealing recomputes that binding. The lists above identify the edits that passed on this corpus.");
   add("- One edit per value type, one leaf at a time, on vectors written by the same authors as the verifiers. The rates describe this corpus and operator, not records in general or an adversary who edits several fields together.");
 
   add("", "## Record sizes", "", `Valid vectors, ${sizes.unit}.`, "", "| Project | Record type | Vectors | Min | Median | Max |", "| --- | --- | --- | --- | --- | --- |");

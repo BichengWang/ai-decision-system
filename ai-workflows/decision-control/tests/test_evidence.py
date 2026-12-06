@@ -8,7 +8,7 @@ import unittest
 from uuid import UUID
 
 from decisioncontrol import DecisionError, Recommendation, RoutingPolicy, TicketStore, export_record, replay
-from dc_support import as_schema3, as_schema4, rehash_record
+from dc_support import as_schema3, as_schema4, as_schema5, rehash_record
 
 
 class EvidenceTests(unittest.TestCase):
@@ -153,11 +153,12 @@ class EvidenceTests(unittest.TestCase):
         lambda canonical: canonical.replace("-", ""),
     )
 
-    def test_schemas_4_and_5_require_the_canonical_lowercase_hyphenated_id(self):
+    def test_schemas_4_to_6_require_the_canonical_lowercase_hyphenated_id(self):
         submitted = self.store.submit(self.proposal(), self.policy, proposed_by="proposer")
-        self.assertEqual(submitted["schema_version"], 5)
+        self.assertEqual(submitted["schema_version"], 6)
         self.assertEqual(str(UUID(submitted["id"])), submitted["id"])
-        for version, record in ((5, submitted), (4, as_schema4(submitted))):
+        for record in (as_schema4(submitted), as_schema5(submitted), submitted):
+            version = record["schema_version"]
             for spell in self.NONCANONICAL_IDS:
                 envelope = deepcopy(export_record(record))
                 envelope["record"]["id"] = spell(record["id"])

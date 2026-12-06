@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Record decision records whose external policy decisions came from the real OPA and Cedar tools.
 
-Usage: python3 fixtures/policy-engines/record.py [--out DIR]
+Usage: python3 fixtures/policy-engines/record.py --out DIR
 
 For every case below this script drives the installed ``decision-control`` CLI end to end:
 it creates a ticket in a scratch SQLite queue, asks the CLI for the OPA input or Cedar
@@ -18,7 +18,7 @@ execution where the verdict allows, exports the record and replays it.
 The records contain real decision ids and timestamps, so a rerun produces different bytes; the
 committed files are one recording. ``tool-versions.txt`` names the tools used. This script is
 development tooling: it queries a loopback OPA server and is not part of the installed package.
-Not run by the unit tests; ``conformance/generate.py`` reads the committed records.
+``conformance/generate.py`` reads the archived schema 5 records.
 """
 import argparse
 import json
@@ -118,12 +118,20 @@ class OpaServer:
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--out", default=str(HERE))
-    out = Path(parser.parse_args(argv).out)
-    records, raw_cedar = out / "records", out / "cedar"
-    for directory in (records, raw_cedar, out / "opa"):
+    parser.add_argument("--out", required=True, help="Directory for fresh recordings of the current schema")
+    out = Path(parser.parse_args(argv).out).resolve()
+    records, raw_cedar, raw_opa = out / "records", out / "cedar", out / "opa"
+    tool_versions = out / "tool-versions.txt"
+    decision_log = raw_opa / "decision-log.jsonl"
+    cedar_outputs = {name: raw_cedar / f"{name}.authorize.txt" for name, engine, *_ in CASES if engine == "cedar"}
+    exports = {name: records / f"{name}.json" for name, *_ in CASES}
+    destinations = (out, records, raw_cedar, raw_opa, tool_versions, decision_log,
+                    *cedar_outputs.values(), *exports.values())
+    if any(path.resolve().is_relative_to(HERE) for path in destinations):
+        parser.error("--out must be outside the archived schema 5 fixture directory")
+    for directory in (records, raw_cedar, raw_opa):
         directory.mkdir(parents=True, exist_ok=True)
-    (out / "tool-versions.txt").write_text("\n".join(versions()) + "\n", encoding="utf-8")
+    tool_versions.write_text("\n".join(versions()) + "\n", encoding="utf-8")
     with tempfile.TemporaryDirectory() as scratch:
         scratch = Path(scratch)
         db = scratch / "queue.sqlite3"
@@ -147,20 +155,20 @@ def main(argv=None):
                         ["cedar", "authorize", "--policies", CEDAR_POLICIES, "--entities", CEDAR_ENTITIES,
                          "--request-json", scratch / f"{name}.request.json", "--verbose"],
                         capture_output=True, text=True)
-                    (raw_cedar / f"{name}.authorize.txt").write_text(
+                    cedar_outputs[name].write_text(
                         f"exit {raw.returncode}\n{raw.stdout}", encoding="utf-8")
         finally:
             server.close()
         # Keep the decision-log lines OPA wrote, byte for byte, and nothing else from the console.
         lines = [line for line in console.read_text(encoding="utf-8").splitlines()
                  if '"type":"openpolicyagent.org/decision_logs"' in line]
-        (out / "opa" / "decision-log.jsonl").write_text("".join(line + "\n" for line in lines), encoding="utf-8")
+        decision_log.write_text("".join(line + "\n" for line in lines), encoding="utf-8")
         if len(lines) != len(decision_ids):
             raise SystemExit(f"expected {len(decision_ids)} decision log entries, found {len(lines)}")
         for name, engine, ticket, _, _, _, proposer, reviewer in CASES:
             frozen = scratch / f"{name}.external.json"
             if engine == "opa":
-                cli("freeze-opa", "--decision-log", out / "opa" / "decision-log.jsonl",
+                cli("freeze-opa", "--decision-log", decision_log,
                     "--decision-id", decision_ids[name], "--policy-dir", BUNDLE, "--out", frozen)
             else:
                 cli("freeze-cedar", "--policies", CEDAR_POLICIES, "--entities", CEDAR_ENTITIES,
@@ -171,7 +179,7 @@ def main(argv=None):
                 cli("approve", submitted["id"], "--reviewer", reviewer, "--note", "checked the frozen decision", db=db)
             if submitted["status"] != "DENIED" and (reviewer or submitted["status"] == "READY"):
                 cli("execute", submitted["id"], db=db)
-            target = records / f"{name}.json"
+            target = exports[name]
             if target.exists():
                 target.unlink()
             cli("export", submitted["id"], "--out", target, db=db)

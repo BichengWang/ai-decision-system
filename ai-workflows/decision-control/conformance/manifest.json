@@ -1282,6 +1282,84 @@
       "note": "Schema 5 with whole-number floats (1.0) canonicalized as 1 by RFC 8785, non-ASCII policy version"
     },
     {
+      "path": "valid/record-v6-review-approved-executed.json",
+      "expect": "valid",
+      "verify": {
+        "command": [
+          "decision-control",
+          "replay",
+          "--record",
+          "{path}"
+        ],
+        "exit_code": 0
+      },
+      "documents": [
+        {
+          "path": ".",
+          "schema": "decisioncontrol/schema/record.v6.json",
+          "schema_valid": true
+        }
+      ],
+      "digests": [
+        {
+          "document": ".",
+          "value": "/sha256",
+          "covers": "/record",
+          "exclude": [],
+          "canonicalization": "rfc8785",
+          "canonical_file": "valid/record-v6-review-approved-executed.record.canonical"
+        },
+        {
+          "document": ".",
+          "value": "/record/policy_sha256",
+          "covers": "/record/policy",
+          "exclude": [],
+          "canonicalization": "rfc8785",
+          "canonical_file": "valid/record-v6-review-approved-executed.policy.canonical"
+        }
+      ],
+      "note": "Schema 6 approval binds the review to the frozen decision before execution"
+    },
+    {
+      "path": "valid/record-v6-review-cancelled.json",
+      "expect": "valid",
+      "verify": {
+        "command": [
+          "decision-control",
+          "replay",
+          "--record",
+          "{path}"
+        ],
+        "exit_code": 0
+      },
+      "documents": [
+        {
+          "path": ".",
+          "schema": "decisioncontrol/schema/record.v6.json",
+          "schema_valid": true
+        }
+      ],
+      "digests": [
+        {
+          "document": ".",
+          "value": "/sha256",
+          "covers": "/record",
+          "exclude": [],
+          "canonicalization": "rfc8785",
+          "canonical_file": "valid/record-v6-review-cancelled.record.canonical"
+        },
+        {
+          "document": ".",
+          "value": "/record/policy_sha256",
+          "covers": "/record/policy",
+          "exclude": [],
+          "canonicalization": "rfc8785",
+          "canonical_file": "valid/record-v6-review-cancelled.policy.canonical"
+        }
+      ],
+      "note": "Schema 6 cancellation binds the reviewer-authorized event to the frozen decision"
+    },
+    {
       "path": "tampered/evaluation-v1-label-flip-recomputed.json",
       "expect": "tampered",
       "verify": {
@@ -2143,6 +2221,48 @@
       "note": "Set review.reviewer to the proposer and recompute the RFC 8785 checksum; replay rejects proposer self-approval"
     },
     {
+      "path": "tampered/record-v6-backwards-execution.json",
+      "expect": "tampered",
+      "verify": {
+        "command": [
+          "decision-control",
+          "replay",
+          "--record",
+          "{path}"
+        ],
+        "exit_code": 1
+      },
+      "documents": [
+        {
+          "path": ".",
+          "schema": "decisioncontrol/schema/record.v6.json",
+          "schema_valid": true
+        }
+      ],
+      "note": "Move execution before approval and recompute the outer checksum; the event sequence still has valid transitions"
+    },
+    {
+      "path": "tampered/record-v6-review-target-mismatch.json",
+      "expect": "tampered",
+      "verify": {
+        "command": [
+          "decision-control",
+          "replay",
+          "--record",
+          "{path}"
+        ],
+        "exit_code": 1
+      },
+      "documents": [
+        {
+          "path": ".",
+          "schema": "decisioncontrol/schema/record.v6.json",
+          "schema_valid": true
+        }
+      ],
+      "note": "Change the decision ID and recompute the outer checksum while keeping the review's original decision_sha256"
+    },
+    {
       "path": "invalid/evaluation-v2-duplicate-keys.json",
       "expect": "invalid",
       "verify": {
@@ -2511,7 +2631,7 @@
         ],
         "exit_code": 2
       },
-      "note": "schema_version set to 6 and the checksum recomputed; unknown schemas are rejected, not reinterpreted",
+      "note": "schema_version set to 7 and the checksum recomputed; unknown schemas are rejected, not reinterpreted",
       "documents": [
         {
           "path": ".",
@@ -2847,7 +2967,7 @@
         ],
         "exit_code": 2
       },
-      "note": "schema_version set to 6 and the checksum recomputed; unknown schemas are rejected, not reinterpreted",
+      "note": "schema_version set to 7 and the checksum recomputed; unknown schemas are rejected, not reinterpreted",
       "documents": [
         {
           "path": ".",
@@ -2915,6 +3035,27 @@
         {
           "path": ".",
           "schema": "decisioncontrol/schema/record.v5.json",
+          "schema_valid": false
+        }
+      ]
+    },
+    {
+      "path": "invalid/record-v6-missing-review-target.json",
+      "expect": "invalid",
+      "verify": {
+        "command": [
+          "decision-control",
+          "replay",
+          "--record",
+          "{path}"
+        ],
+        "exit_code": 2
+      },
+      "note": "Remove review.decision_sha256 and recompute the outer checksum; schema 6 requires the review target",
+      "documents": [
+        {
+          "path": ".",
+          "schema": "decisioncontrol/schema/record.v6.json",
           "schema_valid": false
         }
       ]
