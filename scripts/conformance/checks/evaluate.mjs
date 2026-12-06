@@ -140,7 +140,7 @@ async function checkBin(vectors, bin) {
   }
 }
 
-async function pool(items, jobs, worker) {
+export async function pool(items, jobs, worker) {
   const results = new Array(items.length);
   let next = 0;
   const lane = async () => {
@@ -175,7 +175,7 @@ function plainNumbers(value) {
   return copy;
 }
 
-function canonicalBytes(value, canonicalization) {
+export function canonicalBytes(value, canonicalization) {
   return canonicalization === "python-json-v1" ? serializePythonJsonV1(value) : canonicalizeRfc8785(plainNumbers(value));
 }
 
@@ -350,6 +350,20 @@ async function baselineReasons(vector, mode, { specs, schemasFor, embedded }) {
     }
   }
   return reasons;
+}
+
+export function createBaseline(vectors, embedded = EMBEDDED_DIGESTS) {
+  const specs = digestSpecs(vectors);
+  const schemaCache = new Map();
+  const schemasFor = (vector) => {
+    if (!schemaCache.has(vector.projectDir)) schemaCache.set(vector.projectDir, loadProjectSchemas(vector.projectDir));
+    return schemaCache.get(vector.projectDir);
+  };
+  return { specs, schemasFor, embedded };
+}
+
+export function strictBaselineReasons(vector, context) {
+  return baselineReasons(vector, "strict", context);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -812,13 +826,7 @@ export async function evaluate({ root, bin, jobs = os.availableParallelism?.() ?
 
     // (b) baseline and verifier exit codes
     log(`verifiers: ${vectors.length} vectors`);
-    const specs = digestSpecs(vectors);
-    const schemaCache = new Map();
-    const schemasFor = (vector) => {
-      if (!schemaCache.has(vector.projectDir)) schemaCache.set(vector.projectDir, loadProjectSchemas(vector.projectDir));
-      return schemaCache.get(vector.projectDir);
-    };
-    const baselineContext = { specs, schemasFor, embedded };
+    const baselineContext = createBaseline(vectors, embedded);
     const exits = await pool(vectors, jobs, (vector) => runVerifier(commandFor(vector, vector.abs, bin), { env, cwd: tmp }));
     const perVector = [];
     for (const [index, vector] of vectors.entries()) {

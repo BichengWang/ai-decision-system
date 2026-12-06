@@ -1,0 +1,472 @@
+{
+  "version": 1,
+  "baseline": "2a59c6d18fe6093cda8ee87ccf27eca09883e211",
+  "fixtureKey": "P-038 synthetic fixture HMAC key",
+  "witnesses": {"cutoff": "2026-01-15T09:15:00Z", "developmentFields": ["event"], "generatedFields": ["event", "at"]},
+  "expectedCounts": {"conformance": 185, "generated": 168, "development": 8},
+  "indices": [1, 2, 3, 4],
+  "seedBase": 38000,
+  "probabilities": [0.91, 0.93, 0.95, 0.97],
+  "templates": {
+    "gate": {
+      "project": "experiment-gate",
+      "fixture": "valid/decision-v3-ship.json",
+      "primary": ".",
+      "generate": [
+        [".", "/experiment", "study-offer-@index@"],
+        [".", "/input/experiment", "study-offer-@index@"],
+        [".", "/input/seed", "@seed@"]
+      ],
+      "receipt": ["/schema_version", "/experiment", "/decision"],
+      "variants": [
+        {
+          "id": "stale-digest",
+          "class": "stale-digest",
+          "edits": [[".", "/input/description", "altered experiment description"]]
+        },
+        {
+          "id": "recomputed-digest",
+          "class": "recomputed-digest",
+          "edits": [[".", "/input/description", "altered experiment description"]],
+          "reseal": true
+        },
+        {
+          "id": "resigned",
+          "class": "key-holder-resigning",
+          "edits": [[".", "/input/description", "altered experiment description"]],
+          "reseal": true,
+          "resign": true
+        },
+        {"id": "verdict-only", "class": "valid-value", "edits": [[".", "/decision", "HOLD"]]},
+        {
+          "id": "verdict-and-summary",
+          "class": "targeted",
+          "edits": [
+            [".", "/decision", "HOLD"],
+            [".", "/metrics/0/status", "INCONCLUSIVE"],
+            [".", "/reasons", ["primary metric is inconclusive"]]
+          ]
+        },
+        {
+          "id": "version-downgrade",
+          "class": "version-downgrade",
+          "edits": [[".", "/schema_version", 2]],
+          "reseal": true,
+          "schemaFrom": "valid/decision-v2-ship.json"
+        },
+        {"id": "duplicate-key", "class": "duplicate-key", "duplicate": [".", "decision", "HOLD"]}
+      ],
+      "overlay": "gate"
+    },
+    "control": {
+      "project": "decision-control",
+      "fixture": "valid/record-v5-review-approved-executed.json",
+      "primary": ".",
+      "generate": [
+        [".", "/record/id", "0f6d5c4b-3a29-4817-9605-000000000@index@00"],
+        [".", "/record/ticket/id", "T-study-@index@"],
+        [".", "/record/recommendation/ticket_id", "T-study-@index@"],
+        [".", "/record/result/id", "T-study-@index@"],
+        [".", "/record/recommendation/probability", "@probability@"]
+      ],
+      "receipt": ["/record/schema_version", "/record/id", "/record/status", "/record/recommendation/action"],
+      "variants": [
+        {
+          "id": "stale-digest",
+          "class": "stale-digest",
+          "edits": [[".", "/record/recommendation/question_version", "changed-question"]]
+        },
+        {
+          "id": "recomputed-digest",
+          "class": "recomputed-digest",
+          "edits": [[".", "/record/recommendation/question_version", "changed-question"]],
+          "reseal": true
+        },
+        {
+          "id": "resigned",
+          "class": "key-holder-resigning",
+          "edits": [[".", "/record/recommendation/question_version", "changed-question"]],
+          "reseal": true,
+          "resign": true
+        },
+        {
+          "id": "review-note",
+          "class": "valid-value",
+          "edits": [[".", "/record/review/note", "changed reviewer note"]],
+          "reseal": true
+        },
+        {
+          "id": "approval-chronology",
+          "class": "targeted",
+          "edits": [
+            [".", "/record/review/at", "2026-01-15T08:59:00.000000+00:00"],
+            [".", "/record/events/1/at", "2026-01-15T08:59:00.000000+00:00"]
+          ],
+          "reseal": true
+        },
+        {
+          "id": "approval-transfer",
+          "class": "approval-transfer",
+          "edits": [[".", "/record/id", "0f6d5c4b-3a29-4817-9605-000000000@index@01"]],
+          "reseal": true,
+          "reference": "pending"
+        },
+        {
+          "id": "version-downgrade",
+          "class": "version-downgrade",
+          "edits": [
+            [".", "/record/schema_version", 4],
+            [".", "/record/external_policy"],
+            [".", "/record/external_policy_sha256"]
+          ],
+          "reseal": true,
+          "schemaFrom": "valid/record-v4-review-approved-executed.json"
+        },
+        {
+          "id": "duplicate-key",
+          "class": "duplicate-key",
+          "duplicate": [".", "sha256", "0000000000000000000000000000000000000000000000000000000000000000"]
+        },
+        {
+          "id": "execution-omitted",
+          "class": "omission",
+          "edits": [[".", "/record/events/2"], [".", "/record/result", null], [".", "/record/status", "READY"]],
+          "reseal": true
+        }
+      ],
+      "overlay": "control",
+      "witness": "/record",
+      "references": {
+        "pending": [
+          [".", "/record/id", "0f6d5c4b-3a29-4817-9605-000000000@index@01"],
+          [".", "/record/events/2"],
+          [".", "/record/events/1"],
+          [".", "/record/status", "PENDING_REVIEW"],
+          [".", "/record/result", null],
+          [".", "/record/review", null]
+        ]
+      }
+    },
+    "policyEvaluation": {
+      "project": "decision-control",
+      "fixture": "valid/evaluation-v2-gate-pass.json",
+      "primary": ".",
+      "generate": [
+        [".", "/report/policy/version", "policy-study-@index@"],
+        [".", "/report/case_results/0/case/id", "case-allow-study-@index@"]
+      ],
+      "receipt": ["/report/schema_version", "/report/kind", "/report/disposition"],
+      "variants": [
+        {
+          "id": "stale-digest",
+          "class": "stale-digest",
+          "edits": [[".", "/report/metrics/review_rate/value", 0.5]]
+        },
+        {
+          "id": "recomputed-digest",
+          "class": "recomputed-digest",
+          "edits": [[".", "/report/metrics/review_rate/value", 0.5]],
+          "reseal": true
+        },
+        {
+          "id": "resigned",
+          "class": "key-holder-resigning",
+          "edits": [[".", "/report/metrics/review_rate/value", 0.5]],
+          "reseal": true,
+          "resign": true
+        },
+        {
+          "id": "disposition",
+          "class": "valid-value",
+          "edits": [[".", "/report/disposition", "FAIL"]],
+          "reseal": true
+        },
+        {
+          "id": "duplicate-key",
+          "class": "duplicate-key",
+          "duplicate": [".", "sha256", "0000000000000000000000000000000000000000000000000000000000000000"]
+        }
+      ],
+      "overlay": "policyEvaluation"
+    },
+    "answer": {
+      "project": "jev-decision",
+      "fixture": "valid/answer-v2-jev.json",
+      "primary": ".",
+      "generate": [
+        [".", "/id", "answer-study-@index@"],
+        [".", "/response/id", "answer-study-@index@"],
+        [".", "/answers/refund/probability", "@probability@"],
+        [".", "/response/answers/refund/noul", "@probability@"]
+      ],
+      "receipt": ["/schema_version", "/id", "/backend", "/model"],
+      "variants": [
+        {"id": "stale-digest", "class": "stale-digest", "edits": [[".", "/answers/refund/probability", 0.25]]},
+        {
+          "id": "recomputed-digest",
+          "class": "recomputed-digest",
+          "edits": [[".", "/answers/refund/probability", 0.25]],
+          "reseal": true
+        },
+        {
+          "id": "resigned",
+          "class": "key-holder-resigning",
+          "edits": [[".", "/answers/refund/probability", 0.25]],
+          "reseal": true,
+          "resign": true
+        },
+        {
+          "id": "answer-label",
+          "class": "valid-value",
+          "edits": [[".", "/answers/department/choice", "billing"]],
+          "reseal": true
+        },
+        {
+          "id": "provider-label",
+          "class": "targeted",
+          "edits": [[".", "/model", "rewritten-provider-label"], [".", "/response/model", "rewritten-provider-label"]],
+          "reseal": true
+        },
+        {"id": "duplicate-key", "class": "duplicate-key", "duplicate": [".", "id", "conflicting-id"]}
+      ]
+    },
+    "jevEvaluation": {
+      "project": "jev-decision",
+      "fixture": "valid/evaluation-replay-gated",
+      "primary": "evaluation.json",
+      "generate": [],
+      "receipt": ["/backend", "/model", "/status", "/source"],
+      "variants": [
+        {
+          "id": "stale-digest",
+          "class": "stale-digest",
+          "edits": [["evaluation.json", "/questions/refund/accuracy", 0.5]]
+        },
+        {
+          "id": "recomputed-digest",
+          "class": "recomputed-digest",
+          "edits": [["evaluation.json", "/questions/refund/accuracy", 0.5]],
+          "reseal": true
+        },
+        {
+          "id": "resigned",
+          "class": "key-holder-resigning",
+          "edits": [["evaluation.json", "/questions/refund/accuracy", 0.5]],
+          "reseal": true,
+          "resign": true
+        },
+        {
+          "id": "model-label",
+          "class": "valid-value",
+          "edits": [["evaluation.json", "/model", "changed-model"]],
+          "reseal": true
+        },
+        {
+          "id": "duplicate-key",
+          "class": "duplicate-key",
+          "duplicate": ["provenance.json", "schema_version", 1]
+        }
+      ],
+      "replace": ["jev-example", "jev-study-@index@"],
+      "overlay": "jevEvaluation"
+    }
+  },
+  "overlays": {
+    "gate": {
+      "allOf": [
+        {
+          "if": {
+            "required": ["sample_ratio", "metrics"],
+            "properties": {
+              "sample_ratio": {"properties": {"pass": {"const": true}}, "required": ["pass"]},
+              "metrics": {
+                "contains": {
+                  "properties": {"role": {"const": "primary"}, "status": {"const": "IMPROVED"}},
+                  "required": ["role", "status"]
+                },
+                "items": {
+                  "if": {"properties": {"role": {"const": "guardrail"}}, "required": ["role"]},
+                  "then": {"properties": {"status": {"const": "NON_INFERIOR"}}, "required": ["status"]}
+                }
+              }
+            }
+          },
+          "then": {"properties": {"decision": {"const": "SHIP"}}, "required": ["decision"]}
+        },
+        {
+          "if": {"properties": {"decision": {"const": "SHIP"}}, "required": ["decision"]},
+          "then": {
+            "required": ["sample_ratio", "metrics"],
+            "properties": {
+              "sample_ratio": {"properties": {"pass": {"const": true}}, "required": ["pass"]},
+              "metrics": {
+                "contains": {
+                  "properties": {"role": {"const": "primary"}, "status": {"const": "IMPROVED"}},
+                  "required": ["role", "status"]
+                },
+                "items": {
+                  "if": {"properties": {"role": {"const": "guardrail"}}, "required": ["role"]},
+                  "then": {"properties": {"status": {"const": "NON_INFERIOR"}}, "required": ["status"]}
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "control": {
+      "required": ["record"],
+      "properties": {
+        "record": {
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {"const": "READY"},
+                  "evaluation": {"required": ["verdict"], "properties": {"verdict": {"const": "REVIEW"}}}
+                },
+                "required": ["status", "evaluation"]
+              },
+              "then": {
+                "properties": {
+                  "events": {
+                    "prefixItems": [
+                      {"properties": {"event": {"const": "SUBMITTED"}}, "required": ["event"]},
+                      {"properties": {"event": {"const": "APPROVED"}}, "required": ["event"]}
+                    ],
+                    "minItems": 2,
+                    "items": false
+                  },
+                  "review": {"type": "object"},
+                  "result": {"type": "null"}
+                },
+                "required": ["events", "review", "result"]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "status": {"const": "EXECUTED"},
+                  "evaluation": {"required": ["verdict"], "properties": {"verdict": {"const": "REVIEW"}}}
+                },
+                "required": ["status", "evaluation"]
+              },
+              "then": {
+                "properties": {
+                  "events": {
+                    "prefixItems": [
+                      {"properties": {"event": {"const": "SUBMITTED"}}, "required": ["event"]},
+                      {"properties": {"event": {"const": "APPROVED"}}, "required": ["event"]},
+                      {"properties": {"event": {"const": "EXECUTED"}}, "required": ["event"]}
+                    ],
+                    "minItems": 3,
+                    "items": false
+                  },
+                  "review": {"type": "object"},
+                  "result": {"type": "object"}
+                },
+                "required": ["events", "review", "result"]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "policyEvaluation": {
+      "required": ["report"],
+      "properties": {
+        "report": {
+          "allOf": [
+            {
+              "if": {"properties": {"disposition": {"const": "PASS"}}, "required": ["disposition"]},
+              "then": {
+                "required": ["gates"],
+                "properties": {
+                  "gates": {
+                    "minItems": 1,
+                    "items": {"required": ["passed"], "properties": {"passed": {"const": true}}}
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "jevEvaluation": {
+      "if": {"properties": {"status": {"const": "PASS"}}, "required": ["status"]},
+      "then": {
+        "required": ["requirements"],
+        "properties": {
+          "requirements": {"minItems": 1, "items": {"properties": {"pass": {"const": true}}, "required": ["pass"]}}
+        }
+      }
+    }
+  },
+  "development": [
+    {
+      "id": "gate-original",
+      "expected": "valid",
+      "sha256": "60c5a7ee8011893ac05310a401a7b464d925ec01fec29c22f28423f0b8f498a3",
+      "outcomes": {"hash_schema": "accept", "stricter_schema": "accept", "replay": "accept", "witness": "out-of-scope"},
+      "template": "gate",
+      "variant": "original"
+    },
+    {
+      "id": "gate-reexport",
+      "expected": "valid",
+      "sha256": "98a77118dd562ebed32fd76c653e58ec559e612674c039d2addbb8e22d973a8d",
+      "outcomes": {"hash_schema": "accept", "stricter_schema": "accept", "replay": "accept", "witness": "out-of-scope"},
+      "template": "gate",
+      "variant": "reexport"
+    },
+    {
+      "id": "control-original",
+      "expected": "valid",
+      "sha256": "dbaf853be794b15b5c3d4787a39d7fdb884da10cda5a990425f50d6cde2fe9ce",
+      "outcomes": {"hash_schema": "accept", "stricter_schema": "accept", "replay": "accept", "witness": "accept"},
+      "template": "control",
+      "variant": "original"
+    },
+    {
+      "id": "control-reexport",
+      "expected": "valid",
+      "sha256": "f2b67a00093a7b627668907a37156945fa68086cdf48ce7f9737986a63b7467b",
+      "outcomes": {"hash_schema": "accept", "stricter_schema": "accept", "replay": "accept", "witness": "accept"},
+      "template": "control",
+      "variant": "reexport"
+    },
+    {
+      "id": "verdict-only",
+      "expected": "adverse",
+      "sha256": "95a90cec8604852495cc4fd3bbea8374230dba8cbbb37850c58a3fb0ba41ad58",
+      "outcomes": {"hash_schema": "accept", "stricter_schema": "reject", "replay": "reject", "witness": "out-of-scope"},
+      "template": "gate",
+      "variant": "verdict-only"
+    },
+    {
+      "id": "verdict-and-summary",
+      "expected": "adverse",
+      "sha256": "9e7c6830c013e519a99f147af91a9c4914e82114529647b439a830486fb02e35",
+      "outcomes": {"hash_schema": "accept", "stricter_schema": "accept", "replay": "reject", "witness": "out-of-scope"},
+      "template": "gate",
+      "variant": "verdict-and-summary"
+    },
+    {
+      "id": "approval-chronology",
+      "expected": "adverse",
+      "sha256": "7985ee3b7ffccd8cfe928aa9f3d4111300bb12791eca2aeb275383aa912d0be6",
+      "outcomes": {"hash_schema": "accept", "stricter_schema": "accept", "replay": "accept", "witness": "accept"},
+      "template": "control",
+      "variant": "approval-chronology"
+    },
+    {
+      "id": "execution-omitted",
+      "expected": "adverse",
+      "sha256": "315d3c3e20689df4f88968833149c7d40d243ffcd472e92fd1f6fe73ae3f8460",
+      "outcomes": {"hash_schema": "accept", "stricter_schema": "accept", "replay": "accept", "witness": "reject"},
+      "template": "control",
+      "variant": "execution-omitted"
+    }
+  ]
+}
