@@ -58,8 +58,26 @@ latency. [`results/`](results/RESULTS.md) holds one run without latency, which i
 deterministic; regenerate it with `--out results --latency-runs 0
 --compare-inherit-path` when vectors or verifiers change. It names the manifests'
 SHA-256s, the source commit and the git tree ids of the packages and the
-evaluator, which stay the same after a squash merge. `node --test` covers the
-evaluator with a stub verifier, so CI needs no Python; CI does not run the sweep.
+evaluator, which stay the same after a squash merge. The committed run is from
+`56cdcd0`, with Node v26.10.0, Python 3.13.16 and opa 1.21.2 on the caller's
+PATH. The workshop paper's E1 numbers come from it. Later commits add vectors,
+such as the record schema 6 ones, so a sweep there gives other counts, and
+regenerating `results/` would change those numbers. To reproduce the committed
+run, with those versions first on PATH:
+
+```sh
+e1_tmp=$(mktemp -d)
+git clone --shared --no-checkout ../.. "$e1_tmp/main"
+git -C "$e1_tmp/main" checkout --detach 56cdcd0f6a7c4e5c0cd09e449e39d9abb4811c76
+python3 -m venv "$e1_tmp/venv"
+"$e1_tmp/venv/bin/pip" install "$e1_tmp"/main/ai-workflows/{experiment-gate,jev-decision,decision-control}
+(cd "$e1_tmp/main/scripts/conformance" && npm ci &&
+  node evaluate.mjs --bin "$e1_tmp/venv/bin" --out "$e1_tmp/results" --latency-runs 0 --compare-inherit-path)
+diff -r results "$e1_tmp/results"
+```
+
+`node --test` covers the evaluator with a stub verifier, so CI needs no Python;
+CI does not run the sweep.
 
 ## Decision record rewrite study
 
@@ -72,8 +90,11 @@ Unreadable, absent or conflicting version claims are recorded as `null`. The sou
 fixture identifies the seed bytes for generated and development cases, including downgrades.
 
 Run from `scripts/conformance` after `npm ci`. Use Node 20+ and Python 3.11+.
-These packages have no runtime dependencies outside the standard library. For
-the committed results, use Node 25.6.1 and Python 3.13.9.
+These packages have no runtime dependencies outside the standard library. For the
+committed results, use Node 25.6.1 and Python 3.13.9, and run this directory from
+a checkout at `c3d25d7`. `results.json` records the SHA-256 of each runner file,
+and the schema 6 change (#336) edited `checks/evaluate.mjs`, so a runner from a
+later commit reproduces `cases.jsonl` and `RESULTS.md` but changes that one hash.
 
 ```sh
 study_tmp=$(mktemp -d)
