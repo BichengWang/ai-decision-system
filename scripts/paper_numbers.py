@@ -69,7 +69,13 @@ def count(rows, predicate):
 
 
 def check_sweep(table):
-    total = json.loads(SWEEP.read_text(encoding="utf-8"))["mutations"]["total"]
+    results = json.loads(SWEEP.read_text(encoding="utf-8"))
+    require(results["counts"]["total"] == {"valid": 56, "tampered": 64, "invalid": 65, "total": 185},
+            "the vectors are not 56 valid, 64 tampered and 65 invalid")
+    require(all(kind["verifier_exit_code_as_manifest"] == kind["vectors"]
+                for kind in results["baseline"]["total"].values()),
+            "a package verifier does not return a vector's declared exit")
+    total = results["mutations"]["total"]
     compare("E1 (Table 1)", table, {
         mode.title(): [total[mode]["baseline_strict"][column] for column in E1_COLUMNS]
         for mode in ("stale", "resealed")
@@ -79,7 +85,7 @@ def check_sweep(table):
             "the verifier-only split is not 2,263 mismatches and 112 input rejections")
     require(all(total[mode][key] == 0 for mode in total for key in ("errors", "crashed")),
             "E1 has execution errors")
-    opa = json.loads(SWEEP.read_text(encoding="utf-8"))["caller_path"]["total"]["resealed"]["detected"]
+    opa = results["caller_path"]["total"]["resealed"]["detected"]
     require(opa == 3474, f"the OPA run rejects {opa} resealed edits, not 3,474")
 
 
