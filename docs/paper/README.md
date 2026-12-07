@@ -68,7 +68,7 @@ For the anonymous PDF run the same four commands on `paper-anonymous`; on Overle
 - Only tectonic builds were made. No pdfLaTeX build has been checked, and package versions differ, so re-check the page count on the PDF you submit.
 - With the kit, the named and the anonymous builds are each four US Letter pages, references included, with no appendix.
 - The fallback layout without the kit files is only an approximation; check the page limit on a build with the kit.
-- Figure 1 is grayscale and drawn at its printed size, 6.9 by 2.1 inches, with 7 and 8 point text. Edit it at that size; do not scale it in `paper.tex`.
+- Figure 1 is grayscale and drawn at its printed size, 6.9 by 1.9 inches, with 7 and 8 point text. Edit it at that size; do not scale it in `paper.tex`.
 - Keep the sources ASCII. With the kit's Type 1 fonts under tectonic, a typed dash or curly quote is dropped without an error.
 - `paper.tex` contains three guarded shims for tectonic and a fallback preamble. pdfLaTeX skips the shims. Remove both blocks if a venue wants the kit preamble untouched.
 - `\nocopyright` removes the AAAI copyright line in the named build, as AAAI asks for workshop papers. Delete that line for an AAAI Press publication.

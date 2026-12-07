@@ -36,11 +36,11 @@
   \node[title] at ($(#1.west)+(0.15,0.19)$) {#3};
   \node[anchor=east] at ($(#1.east)+(-0.12,0.19)$) {#4};
   \node[line2] at ($(#1.west)+(0.15,-0.19)$) {#5};}
-% An evidence store: name, centre, title, gloss.
-\newcommand{\evidence}[4]{%
-  \node[store] (#1) at #2 {};
-  \node[title] at ($(#1.west)+(0.15,0.19)$) {#3};
-  \node[line2] at ($(#1.west)+(0.15,-0.19)$) {\gl{#4}};}
+% An evidence store: optional extra style, name, centre, title, gloss.
+\newcommand{\evidence}[5][]{%
+  \node[store, #1] (#2) at #3 {};
+  \node[title] at ($(#2.west)+(0.15,0.19)$) {#4};
+  \node[line2] at ($(#2.west)+(0.15,-0.19)$) {\gl{#5}};}
 
 % Evidence held apart from the writer.
 \fill[black!7, rounded corners=3pt] (12.3,0) rectangle (17.3,-3.2);
@@ -89,7 +89,8 @@
   {$e_{\le t} = W_{\le t}$\enspace\gl{(ordered events)}}
 
 \evidence{rho}{(14.8,-0.82)}{Reference record $\rho$}{identifiers, versions, disposition}
-\evidence{key}{(14.8,-1.77)}{Producer key $K$}{writer holds it in key-holder cases}
+% Dashed: held apart except in the key-holder condition.
+\evidence[dashed]{key}{(14.8,-1.77)}{Producer key $K$}{writer holds it in key-holder cases}
 \evidence{log}{(14.8,-2.72)}{Witness log $W$}{designated events; action histories only}
 \draw[arrow] (rho.west) -- (receipt.east);
 \draw[arrow] (key.west) -- (hmac.east);
