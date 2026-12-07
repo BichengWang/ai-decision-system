@@ -3,9 +3,10 @@
 
     python3 scripts/paper_numbers.py
 
-Compares every table cell, and the counts the text quotes, with the files that
-docs/paper/README.md lists under "Where the numbers come from", and runs the
-offline release-review example. Exits 1 at the first disagreement. Python 3.11+.
+Compares every cell of Tables 1 and 2, and the counts the text quotes, with the
+files that docs/paper/README.md lists under "Where the numbers come from", and
+runs the offline release-review example. Exits 1 at the first disagreement.
+Python 3.11+.
 """
 from collections import Counter
 import json
@@ -30,11 +31,12 @@ E2_ROWS = {
     "omission": "Execution omission", "version-downgrade": "Version downgrade",
     "duplicate-key": "Duplicate key",
 }
-E3_ROWS = {
-    "approval-chronology": "Backward approval time", "approval-transfer": "Copied original binding",
-    "execution-omitted": "Omitted execution", "review-note": "Changed review note",
+# E3 as Section 5 states it: matched cases, then rejections by schema 5 replay,
+# the strict schema 6 check and schema 6 replay.
+E3_QUOTED = {
+    "approval-chronology": [4, 0, 0, 4], "approval-transfer": [4, 0, 4, 4],
+    "execution-omitted": [4, 0, 0, 0], "review-note": [4, 0, 0, 0], "valid": [8, 0, 0, 0],
 }
-# Rejection by each E3 check (Table 3 columns): schema 5 replay, strict schema 6, schema 6 replay.
 E3_CHECKS = {
     "r5": lambda row: row["v5_replay_exit"] != 0,
     "h6": lambda row: bool(row["v6_hash_schema_reasons"]),
@@ -93,6 +95,13 @@ def check_sweep(table):
             "E1 has execution errors")
     opa = results["caller_path"]["total"]["resealed"]["detected"]
     require(opa == 3474, f"the OPA run rejects {opa} resealed edits, not 3,474")
+    by_kind = {"action": [0, 0], "other": [0, 0]}
+    for row in results["mutations"]["by_type"]:
+        kind = "action" if row["project"] == "decision-control" and row["record_type"].startswith("record.") else "other"
+        by_kind[kind][0] += row["resealed"]["baseline_strict"]["only_verifier_rejects"]
+        by_kind[kind][1] += row["resealed"]["baseline_strict"]["edits"]
+    require(by_kind == {"action": [464, 1212], "other": [1911, 3002]},
+            f"verifier-only resealed rejections by kind (rejects, edits) are {by_kind}")
 
 
 def rewrite_cells(rows):
@@ -125,13 +134,20 @@ def check_rewrites(table):
     missed = [row for row in adverse if not any(rejects(row, check) for check in row["checks"])]
     require(len(missed) == 8 and {row["class"] for row in missed} == {"key-holder-resigning"},
             "the cases that pass every check are not eight key-holder rewrites")
+    action = [row for row in adverse if row["family"] == "control"]
+    other = [row for row in adverse if row["family"] != "control"]
+    replayed = {row["id"] for row in action if rejects(row, "replay")}
+    require(len(replayed) == 8 and replayed == {row["id"] for row in action if rejects(row, "hash_schema")},
+            "replay does not reject exactly the 8 action histories the strict baseline rejects")
+    require((count(other, lambda row: rejects(row, "replay")), len(other)) == (76, 92),
+            "replay does not reject 76 of the 92 adverse cases outside action histories")
 
 
 def pair_cells(rows):
     return [len(rows), *(count(rows, E3_CHECKS[check]) for check in ("r5", "h6", "r6"))]
 
 
-def check_schema6(table):
+def check_schema6():
     study = json.loads(SCHEMA6.read_text(encoding="utf-8"))
     archive, pairs = study["archive"], study["pairs"]
     require(not study["issues"] and len(archive) == 44, "E3 has issues or not 44 archived cases")
@@ -140,14 +156,16 @@ def check_schema6(table):
             "the four archived downgrades do not all pass")
     require(all(row["v5_replay_exit"] in (0, 1, 2) and row["v6_replay_exit"] in (0, 1, 2) for row in pairs),
             "E3 has execution errors")
-    expected = {label: pair_cells([row for row in pairs if row["variant"] == key]) for key, label in E3_ROWS.items()}
-    expected["Valid or equivalent copy"] = pair_cells([row for row in pairs if row["truth"] == "valid"])
-    require(sum(cells[0] for cells in expected.values()) == len(pairs), "an E3 pair has no table row")
-    compare("E3 (Table 3)", table, expected)
+    found = {variant: pair_cells([row for row in pairs if row["variant"] == variant])
+             for variant in E3_QUOTED if variant != "valid"}
+    found["valid"] = pair_cells([row for row in pairs if row["truth"] == "valid"])
+    require(sum(cells[0] for cells in found.values()) == len(pairs), "an E3 pair is not counted")
+    require(found == E3_QUOTED, f"E3 counts differ from the text: {found}")
     adverse = [row for row in pairs if row["truth"] == "adverse"]
     gains = {f"{k}|{b}": count(adverse, lambda row, k=k, b=b: E3_CHECKS[k](row) and not E3_CHECKS[b](row))
              for k, b in (("r6", "r5"), ("r6", "h6"), ("h6", "r6"))}
     require(gains == {"r6|r5": 8, "r6|h6": 4, "h6|r6": 0}, f"E3 gains differ from the text: {gains}")
+    print("E3 (Section 5): 24 matched cases and 44 archived exits match")
 
 
 def check_release():
@@ -164,13 +182,23 @@ def check_release():
     print("Release example: 7 cases match")
 
 
+def tables(source):
+    """The tabular body of each table environment, by its label."""
+    found = {}
+    for table in re.findall(r"\\begin\{table\*?\}.*?\\end\{table\*?\}", source, re.DOTALL):
+        label = re.search(r"\\label\{([^}]+)\}", table)
+        body = re.search(r"\\begin\{tabular\}[^\n]*\n(.*?)\\end\{tabular\}", table, re.DOTALL)
+        if label and body:
+            found[label.group(1)] = body.group(1)
+    return found
+
+
 def main():
-    tables = re.findall(r"\\begin\{tabular\}[^\n]*\n(.*?)\\end\{tabular\}", PAPER.read_text(encoding="ascii"),
-                        re.DOTALL)
-    require(len(tables) == 3, f"expected three tables in {PAPER.name}, found {len(tables)}")
-    check_sweep(tables[0])
-    check_rewrites(tables[1])
-    check_schema6(tables[2])
+    found = tables(PAPER.read_text(encoding="ascii"))
+    require("tab:leaf" in found and "tab:rewrites" in found, f"{PAPER.name} lacks Table 1 or Table 2")
+    check_sweep(found["tab:leaf"])
+    check_rewrites(found["tab:rewrites"])
+    check_schema6()
     check_release()
 
 

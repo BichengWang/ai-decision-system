@@ -100,6 +100,9 @@
 %% ===========================================================================
 \usepackage{booktabs}
 \usepackage{amsmath}
+\usepackage{array}
+% L{width}: a ragged-right paragraph column, for tables of short phrases.
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 
 % \code{...}: identifiers, file paths and commands in monospace. The text is
 % taken literally, like \url (no \_ needed), spaces are kept, and a line may
@@ -147,19 +150,19 @@
 \maketitle
 
 \begin{abstract}
-An AI-assisted gate can produce a verdict that follows from its stored inputs, even when those inputs belong to the wrong experiment. We ask what a verifier can recompute, what separately held evidence can corroborate, and what is still needed before acting. On 4,214 resealed single-field edits of synthetic records, the offline verifiers alone reject 2,375 edits: 2,263 consistency mismatches and 112 input rejections. The default run does not re-execute OPA or Cedar policy. In a separate frozen suite of 128 synthetic adverse cases, replay rejects 40 cases the stronger schema accepts, and eight pass every applicable check. After a schema update, replay catches four backward approval timestamps that the updated hash and schema check accepts. Both checks reject four copied approvals whose review binding was not recomputed. A release-review example illustrates why passing replay does not authorize shipment. These results concern fixed synthetic cases, not production risk, agent performance, or record authenticity.
+An AI-assisted gate can produce a verdict that follows from its stored inputs, even when those inputs belong to the wrong experiment. We ask what a verifier can recompute, what separately held evidence can corroborate, and what is still needed before acting. On 4,214 resealed single-field edits of synthetic records, the offline verifiers alone reject 2,375 edits, 2,263 of them as consistency mismatches, without re-executing OPA or Cedar policy. In a separate frozen suite of 128 synthetic adverse cases, replay rejects 40 cases the stronger schema accepts, yet on action histories it rejects only the cases that hash and schema checks also reject: approval transfers and omissions are caught only by evidence held apart, and eight cases pass every applicable check. After a schema update, replay catches four backward approval timestamps that the updated hash and schema check accepts. A release-review example and an evidence-audit table show which go/no-go claims each check can support. These results concern fixed synthetic cases, not production risk, agent performance, or record authenticity.
 \end{abstract}
 
 \section{A Release Decision That Replay Cannot Settle}
 \label{sec:release}
 Consider a reviewer deciding whether a change in a checkout flow may ship. A release report says that the conversion metric cleared the gate. It carries a digest over its inputs and enough aggregates to repeat the statistical calculation and apply the frozen decision rule. Replay confirms the report. That does not tell the reviewer whether the numbers come from this week's readout, whether the export from the measurement platform agrees, or whether the measured outcome is sufficient for deployment.
 
-We use a runnable synthetic release-review example to make that distinction operational. Each request names an experiment readout. For a present, matching platform export whose arm counts agree with the report, the reviewer adopts the replay-verified gate recommendation, either \textsc{Ship} or \textsc{Hold}. If the export is missing, the readout identifiers disagree even when the counts coincide, or the arm counts disagree under a matching identifier, the reviewer returns \textsc{Escalate}. This means withholding a deployment judgment until the source owner reconciles the evidence, rather than asserting that the estimated effect is absent. The export plays the part of the reference record $\rho$ in Figure~\ref{fig:model}.
+We use a runnable synthetic release-review example to make that distinction operational. Each request names an experiment readout. For a present, matching platform export whose arm counts agree with the report, the reviewer adopts the replay-verified gate recommendation, either \textsc{Ship} or \textsc{Hold}. If the export is missing, the readout identifiers disagree even when the counts coincide, or the arm counts disagree under a matching identifier, the reviewer returns \textsc{Escalate}: judgment waits until the source owner reconciles the evidence, without asserting that the estimated effect is absent. The export plays the part of the reference record $\rho$ in Figure~\ref{fig:model}.
 
 All seven reports pass replay. Two meet the stated policy for a \textsc{Ship} or \textsc{Hold} decision and five require escalation. Taking the gate recommendation as the reviewer's decision would yield four unsupported \textsc{Ship} recommendations among six cases not labeled \textsc{Ship}. The corroboration policy yields zero by construction: the labels encode that same policy, and the platform exports are synthetic. The example illustrates an evidence requirement, not reviewer accuracy or platform validity.
 
 \paragraph{Research questions.}
-First, under a fixed local record, which inconsistencies does replay expose beyond structural and digest checks? Second, which discrepancies require separately held evidence rather than a stronger local verifier? Third, when a record schema adds a specific check, which of its measured gaps close without changing the behavior of archived records? None of our answers treats a record as ground truth merely because its verifier accepts it.
+First, under a fixed local record, which inconsistencies does replay expose beyond structural and digest checks? Second, which discrepancies require separately held evidence rather than a stronger local verifier? Third, when a record schema adds a specific check, which of its measured gaps close without changing the behavior of archived records? None of our answers treats a record as ground truth merely because its verifier accepts it; Section~\ref{sec:audit} turns them into an evidence audit.
 
 \begin{figure*}[t]
 \centering
@@ -173,10 +176,13 @@ First, under a fixed local record, which inconsistencies does replay expose beyo
 A record $R = (x, \theta, \hat{y}, e, d)$ claims that an AI-assisted go/no-go verdict $\hat{y}$ follows from stored inputs $x$ under a frozen rule $\theta$; $e$ is its ordered event history and $d$ its digests (Figure~\ref{fig:model}). The three implementations here cover a gate on an online experiment, a policy and human approval for an agent action, and a gated model answer or evaluation. Their verifiers recompute statistics and a promotion decision, admissibility and the approval lifecycle, or a parse and a deterministic evaluation. None calls a model again or observes the outside event that the record describes.
 
 \paragraph{Record-local checks.}
-Hash, schema and replay read only $R$. The strict baseline validates the committed JSON Schemas $\mathcal{S}$ and the digests $d$ that can be recomputed locally. In E2, a stronger schema $\mathcal{S}^{+}$ adds fixed overlays for some structural and reported properties; it is not an oracle or a strongest-possible validator. A digest stored beside its inputs does not establish who supplied them. Replay runs each package's full verifier: besides $\hat{y} = f_{\theta}(x)$, it checks the digests, the lifecycle and cross-field constraints $\phi$, and the supported input domain. A verifier-only rejection is therefore not automatically a recomputation gain. E1 separates consistency mismatches (exit 1) from input rejections (exit 2), and E3 checks the updated digests against exactly the file that replay reads. A writer who edits $R$ and keeps it consistent passes all three checks by construction.
+Hash, schema and replay read only $R$. The strict baseline validates the committed JSON Schemas $\mathcal{S}$ and the digests $d$ that can be recomputed locally. In E2, a stronger schema $\mathcal{S}^{+}$ adds fixed overlays for structural or reported properties, such as state/event shape and the consistency of reported status, but does not redo the statistical calculation or compare timestamps; it is not an oracle or a strongest-possible validator. A digest stored beside its inputs does not establish who supplied them. Replay runs each package's full verifier: besides $\hat{y} = f_{\theta}(x)$, it checks the digests, the lifecycle and cross-field constraints $\phi$, and the supported input domain. A verifier-only rejection is therefore not automatically a recomputation gain. E1 separates consistency mismatches (exit 1) from input rejections (exit 2), and E3 checks the updated digests against exactly the file that replay reads.
 
 \paragraph{Reference checks.}
-Three checks also read evidence that is held apart from the writer and kept before the candidate is checked. A metadata receipt compares a designated projection $\pi$, such as identifiers, versions or disposition, with the case's reference record $\rho$; it does not cover the full input or payload. A detached HMAC $\sigma$ binds the exact artifact bytes, including the file names of a multi-file artifact, under a synthetic producer key $K$. It recognizes an unchanged or legitimately re-signed artifact and makes no claim about independent authentication or key management. A witness, modeled only for action histories, compares the decision identifier and the complete ordered sequence of designated events and timestamps up to a fixed cutoff $t$ with its log $W$. It does not judge whether the proposal or policy decision was right. In the key-holder condition, a rewriter may replace $\sigma$ but not the receipt or the witness state. These checks complement replay; they are not stronger versions of it.
+Three checks also read evidence that is held apart from the writer and kept before the candidate is checked. A metadata receipt compares a designated projection $\pi$, such as identifiers, versions or disposition, with the case's reference record $\rho$; it does not cover the full input or payload, so the evaluation receipt cannot speak to an excluded provenance file. A detached HMAC $\sigma$ binds the exact artifact bytes, including the file names of a multi-file artifact, under a synthetic producer key $K$; it makes no claim about independent authentication or key management. A witness, modeled only for action histories, compares the decision identifier and the complete ordered sequence of designated events and timestamps up to a fixed cutoff $t$ with its log $W$. It does not judge whether the proposal or policy decision was right. These checks complement replay; they are not stronger versions of it.
+
+\paragraph{Threat model.}
+We grade a rewriter by what it can recompute. A stale editor changes fields but not $d$; a resealer also recomputes $d$; a consistent rewriter also recomputes $\hat{y}$ and $e$, so every record-local predicate holds by construction; a key holder can also re-sign $\sigma$. None can change $\rho$ or $W$. Each step leaves fewer checks that can reject: digests stop stale edits, replay stops resealed edits that break a recomputed relation, the HMAC stops any rewrite made without $K$, and a consistent key holder is exposed only by $\rho$ and $W$, on the claims they cover. Table~\ref{tab:rewrites} measures each step.
 
 \paragraph{Measures.}
 Each check $k$ returns $k(c) \in \{\mathsf{acc}, \mathsf{rej}, \bot\}$ on a candidate $c$, where $\bot$ marks unavailable evidence, such as a witness for a policy evaluation: out of scope, not a pass or a failure. Execution errors are reported apart and never count as rejections. For a set $X$ of candidates,
@@ -204,12 +210,6 @@ Checks compared on a candidate see the same bytes, so comparisons are paired; E3
 
 \section{E1: Controlled Perturbations of Local Records}
 \label{sec:leaf}
-\paragraph{Design.}
-The corpus consists of 185 project-authored conformance vectors: 56 valid, 64 tampered and 65 invalid. The package verifiers return the declared exit on all 185. From the valid vectors we change each supported JSON leaf once, excluding digest fields and files the editor does not cover: perturb numbers, append to strings, flip booleans and substitute for nulls. Each candidate is checked with stale digests and with recomputed digests, on the same files in both arms. The default PATH lacks OPA and Cedar, so frozen external-policy evidence is checked without re-executing the policy engines.
-
-\paragraph{Comparator.}
-The committed schemas constrain types, ranges and representation but do not generally derive verdicts or check event order. An edited version field is still checked by the baseline against the vector's declared schema; the package verifier reads the version the edited record claims. This deliberately makes the baseline's version assumption visible rather than treating every disagreement as extra verifier coverage.
-
 \begin{table*}[t]
 \centering
 \small
@@ -225,17 +225,17 @@ Resealed & 4,214 & 1,104 & 3,466 & 2,375 & 13 & 735 \\
 \label{tab:leaf}
 \end{table*}
 
+\paragraph{Design.}
+The corpus consists of 185 project-authored conformance vectors: 56 valid, 64 tampered and 65 invalid. The package verifiers return the declared exit on all 185. From the valid vectors we change each supported JSON leaf once, excluding digest fields and files the editor does not cover: perturb numbers, append to strings, flip booleans and substitute for nulls. Each candidate is checked with stale digests and with recomputed digests, on the same files in both arms. The default PATH lacks OPA and Cedar, so frozen external-policy evidence is checked without re-executing the policy engines.
+
+\paragraph{Comparator.}
+The committed schemas constrain types, ranges and representation but do not generally derive verdicts or check event order. An edited version field is still checked by the baseline against the vector's declared schema, while the package verifier reads the version the edited record claims; we report the resulting disagreements rather than count them as verifier coverage.
+
 \paragraph{Result.}
-In Table~\ref{tab:leaf}, 2,263 of 2,375 verifier-only resealed rejections are consistency mismatches and 112 are input rejections; there are no execution errors. A consistency mismatch includes cross-field comparison, not only verdict recomputation. The baseline alone rejects 13 version relabels; both checks accept 735 edits, including some changes that do not affect derived values. In a separate, unpooled run with OPA available, the verifier rejects 3,474 resealed edits instead of 3,466. These counts describe one corpus and edit operator, not adversarial detection rates or how often a decision changes.
+In Table~\ref{tab:leaf}, 2,263 of 2,375 verifier-only resealed rejections are consistency mismatches and 112 are input rejections; there are no execution errors. A consistency mismatch includes cross-field comparison, not only verdict recomputation. The baseline alone rejects 13 version relabels; both checks accept 735 edits, including some changes that do not affect derived values. The verifier alone rejects 464 of the 1,212 resealed edits to action records, against 1,911 of the 3,002 edits to the other record types. In a separate, unpooled run with OPA available, the verifier rejects 3,474 resealed edits instead of 3,466.
 
 \section{E2: Rewrites Under Different Trust Assumptions}
 \label{sec:rewrite}
-\paragraph{Design.}
-The frozen pre-fix protocol defines 40 valid and 128 adverse generated cases. Four fixed indices instantiate each family: experiment gate, action history, policy evaluation, answer and answer evaluation. All five families supply stale, recomputed, re-signed, valid-value and duplicate-key cases. Only gate, action and answer supply targeted cases; only gate and action supply downgrades; only action supplies transfers and omissions. Valid controls include equivalent re-exports. Adverse means a designated claim changes relative to a reference at a fixed cutoff, even when the retained history is internally coherent. The historical conformance vectors, which have no detached reference evidence, and eight development controls are reported apart from these denominators.
-
-\paragraph{What is held fixed.}
-The stronger schema adds frozen overlays for structural or reported properties, such as state/event shape and the consistency of reported status. It does not redo the statistical calculation or compare timestamps. A valid re-export may carry a new signature. Replay runs with no external policy engine or model. Not every file is visible to every comparator: the evaluation receipt projects the main report, for example, and cannot speak to an excluded provenance file.
-
 \begin{table*}[t]
 \centering
 \small
@@ -260,52 +260,54 @@ All adverse & 128 & 44 & 84 & 52 & 108 & 16/36 \\
 \label{tab:rewrites}
 \end{table*}
 
-\paragraph{Result.}
-Replay rejects all 44 cases rejected by the stronger schema and 40 additional ones: $\Delta_A(\text{replay} \mid \mathcal{S}^{+}) = 40$, with converse 0. It does not reject the 44 remaining generated adverse cases. All applicable checks accept the valid controls, and no execution error occurs. The signature's 108 rejections reflect its trusted-key assumption; replay still rejects 12 of the 20 altered records carrying freshly valid signatures in the key-holder condition. The converse matters as much: replay accepts all four approval transfers, all four consistent omissions and all eight downgrades in this pre-fix comparison. The receipt detects these cases with its designated projection, and the witness detects transferred approvals and omissions among the histories it covers. Eight adverse cases pass every applicable check, $|M| = 8$ (Eq.~\ref{eq:residual}); all are in the key-holder condition.
+\paragraph{Design.}
+The frozen pre-fix protocol defines 40 valid and 128 adverse generated cases. Four fixed indices instantiate each family: experiment gate, action history, policy evaluation, answer and answer evaluation. All five families supply stale, recomputed, re-signed, valid-value and duplicate-key cases. Only gate, action and answer supply targeted cases; only gate and action supply downgrades; only action supplies transfers and omissions. Valid controls include equivalent re-exports, which may carry a new signature. Adverse means a designated claim changes relative to a reference at a fixed cutoff, even when the retained history is internally coherent. Historical conformance vectors and eight development controls are reported apart from these denominators.
 
-\paragraph{Why not report a single score?}
-A single score would treat detecting a parse error and catching an incomplete approval history as equal. A reviewer instead needs to know which claims may be consequential and which observer could contradict them. In the omission condition, replay is right about the retained prefix while the witness contradicts its completeness; conversely, an authenticated payload can carry a verdict inconsistent with its own inputs. A decision that needs provenance and internal consistency needs evidence for both.
+\paragraph{Result.}
+Replay rejects all 44 cases rejected by the stronger schema and 40 additional ones: $\Delta_A(\text{replay} \mid \mathcal{S}^{+}) = 40$, with converse 0. All applicable checks accept the valid controls, and no execution error occurs. The signature's 108 rejections reflect its trusted-key assumption; replay still rejects 12 of the 20 altered records carrying freshly valid signatures in the key-holder condition. The converse matters as much: replay accepts all four approval transfers, all four consistent omissions and all eight downgrades in this pre-fix comparison. The receipt detects these cases with its designated projection, and the witness detects transferred approvals and omissions among the histories it covers. Eight adverse cases pass every applicable check, $|M| = 8$ (Eq.~\ref{eq:residual}); all are in the key-holder condition.
+
+\paragraph{Where replay adds.}
+Replay's gain depends on what a record stores. On the 36 adverse action histories, replay rejects 8, the same stale digests and duplicate keys that the strict hash/schema check rejects; on the other four families it rejects 76 of 92, which include all 40 of its rejections beyond the stronger schema. A transferred approval or an omitted execution leaves a history internally consistent, so only evidence held apart can contradict it. E1 shows the same pattern on its own edits. A single score over all families would hide this difference.
 
 \section{E3: Matched Check of a Schema Update}
 \label{sec:schema}
 \paragraph{Design.}
-The original study exposed missing chronology and review-target checks in action records. A later schema checks event-time order and binds the review to the decision and frozen inputs. A separate protocol selects six scenario variants per fixed index before measuring. Each schema 6 counterpart retains the donor's review binding and refreshes only the envelope digest. This is not a test of a fully recomputed binding. The strict schema 6 comparator and replay see identical updated bytes. We also rerun the 44 frozen generated action cases on their unchanged bytes and compare exits with the earlier run.
+The original study exposed missing chronology and review-target checks in action records. A later schema checks event-time order and binds the review to the decision and frozen inputs. A separate protocol selects six scenario variants per fixed index before measuring. Each schema 6 counterpart retains the donor's review binding and refreshes only the envelope digest. This is not a test of a fully recomputed binding. We compare schema 5 replay $r_5$ with the strict schema 6 hash and JSON Schema check $h_6$, which includes the embedded review-target digest, and with schema 6 replay $r_6$; $h_6$ and $r_6$ see identical bytes. We also rerun the 44 frozen generated action cases on their unchanged bytes and compare exits with the earlier run.
+
+\paragraph{Result.}
+Counting matched scenarios, schema 6 replay rejects eight of the 16 adverse cases and schema 5 replay none: $\Delta(r_6 \mid r_5) = 8$. Only the four backward approval times are additional to the updated hash comparator, $\Delta(r_6 \mid h_6) = 4$ with converse 0. The four copied approvals fail both $h_6$ and $r_6$ because the carried binding no longer agrees with the candidate decision. No check rejects the four omitted executions, the four changed review notes or the eight valid controls. All 44 archived cases keep their previous outcomes; the four archived downgrades still pass, so this is not a measurement of a version-floor policy.
+
+\section{An Evidence Audit for Go/No-Go Records}
+\label{sec:audit}
+A go/no-go decision cannot rest on one verifier exit. Table~\ref{tab:audit} lists the claims a decision relies on, what supports each in our fixtures, and the gap that remains; a reviewer should record which checks ran and which were unavailable. A supervised pilot should also fix the decision, the reference sources, and which missing or contradictory fields block action; we have not run one.
 
 \begin{table}[t]
 \centering
 \small
-\begin{tabular}{@{}lrrrr@{}}
+\begin{tabular}{@{}L{0.36\columnwidth}L{0.26\columnwidth}L{0.27\columnwidth}@{}}
 \toprule
-Case & $n$ & V5 & V6 hash & V6 replay \\
+Claim & Supported by & Gap left here \\
 \midrule
-Backward approval time & 4 & 0 & 0 & 4 \\
-Copied original binding & 4 & 0 & 4 & 4 \\
-Omitted execution & 4 & 0 & 0 & 0 \\
-Changed review note & 4 & 0 & 0 & 0 \\
-Valid or equivalent copy & 8 & 0 & 0 & 0 \\
+The verdict follows from the stored inputs & Replay (E1, E2) & Not which inputs \\
+The inputs are the right readout & Reference record~$\rho$ & Designated fields only \\
+The bytes are those the producer signed & Detached HMAC & A key holder re-signs \\
+The approval history is complete & Witness log $W$ & Action histories only \\
+Events are in order; the review targets this decision & Schema 6 replay (E3) & Recomputed bindings untested \\
+The schema version is current & Metadata receipt & No local version floor \\
 \bottomrule
 \end{tabular}
-\caption{E3: paired Decision Control rejections. V5 is schema 5 replay $r_5$; V6 hash is strict schema 6 hash and JSON Schema $h_6$, including the embedded review-target digest; V6 replay is $r_6$.}
-\label{tab:schema}
+\caption{An evidence audit: each claim a go/no-go decision relies on, what supports it here, and the gap that remains.}
+\label{tab:audit}
 \end{table}
 
-\paragraph{Result.}
-Counting matched scenarios, schema 6 replay rejects eight of the 16 adverse cases and schema 5 replay none: $\Delta(r_6 \mid r_5) = 8$. Only the four backward timestamps are additional to the updated hash comparator, $\Delta(r_6 \mid h_6) = 4$ with converse 0 (Table~\ref{tab:schema}). The four copied approvals fail both checks because the carried binding no longer agrees with the candidate decision. No check rejects a valid control. All 44 archived cases keep their previous outcomes; the four archived downgrades still pass. This is not a measurement of a version-floor policy. Replay still accepts the omission and free-text changes in this comparison. The paired effects concern known cases that motivated the change; they are not a holdout.
+\section{Related Work and Threats to Validity}
+Signed and replayable agent records are not new. Janus re-derives recorded gate verdicts in a signed log \citep{arslan2026janus}. Tracekit evaluates signed traces and witness checkpoints \citep{ghosh2026tracekit}; Hearsay measures what an independent writer adds to a harness's account \citep{dai2026hearsay}. Auditable Claims formalizes the importance of independent coverage, argument-bound authorization and completeness \citep{zhao2026claims}. Checks that detect inconsistencies among signed artifacts are also evaluated outside verdict replay \citep{hu2026receipts}. We contribute a same-candidate comparison of complementary checks on go/no-go records and a matched example of attributing a verifier improvement to the particular relation it checks. We do not claim to invent receipts, replay, independent witnesses, or their trust benefits.
 
-\section{Implications for an Evidence Audit}
-\label{sec:implications}
-Schema and hash checks establish conformance of the fields they see, replay establishes relations among those fields, and a reference held apart, simulated here, establishes agreement on the claims it covers. None alone decides whether to deploy. A release reviewer needs the right readout and its source data; an action reviewer may need authenticated approval and an observation of execution. Record which checks ran and which were unavailable, so a single verifier exit cannot stand for all three.
-
-A supervised pilot should specify the decision, the reference sources, and which missing or contradictory fields block action. A signature can bind a claim to a trusted signer but does not prove completeness or when an event occurred. A witness can cover omissions only under its coverage and custody assumptions. We have not run such a pilot.
-
-\section{Related Work and Limits}
-Signed and replayable agent records are not new. Janus re-derives recorded gate verdicts in a signed log \citep{arslan2026janus}. Tracekit evaluates signed traces and witness checkpoints \citep{ghosh2026tracekit}; Hearsay measures what an independent writer adds to a harness's account \citep{dai2026hearsay}. Auditable Claims formalizes the importance of independent coverage, argument-bound authorization and completeness \citep{zhao2026claims}. Checks that detect inconsistencies among signed artifacts are also evaluated outside verdict replay \citep{hu2026receipts}. We contribute a same-candidate comparison of complementary checks on go/no-go records and a matched example of attributing a verifier improvement to the particular relation it checks. We do not claim to invent receipts, replay, independent witnesses, or their trust benefits. The study compares check designs within our fixture system, not the above implementations head-to-head.
-
-\paragraph{External validity.}
-All three cohorts are project-authored and synthetic. The package schemas represent our own systems; stronger or differently engineered comparators can change the margins. The edits are enumerated, sometimes dependent within a source record, and do not model an attack distribution. External-policy replay, hardware identities and genuinely separate producers were not independently validated by these measurements. The trusted reference in E2 is a simulation, and agreement with the simulated platform in the release example is not proof of truth. This evidence is adequate for a controlled analysis of the tested workflows, not for extrapolating to production or ranking agent systems. A later archival assessment needs independently authored cases with an auditable source of ground truth, more than one producer or workflow, and reproduction outside the project.
+\paragraph{Threats to validity.}
+\emph{Construct:} adverse is defined against designated claims at a fixed cutoff; a rejection is a check's exit, not a judgment of harm, and the counts are neither detection rates nor measures of how often a decision changes. \emph{Internal:} the comparators are ours, so we compare check designs rather than the cited implementations, and stronger or differently engineered checks can change the margins; E3's cases motivated schema 6, so E3 is not a holdout. \emph{External:} all three cohorts are project-authored and synthetic; the edits are enumerated, sometimes dependent within a source record, and model no attack distribution. External-policy replay, hardware identities and genuinely separate producers were not validated, the trusted reference in E2 is simulated, and agreement with the simulated platform in the release example is not proof of truth. The evidence supports a controlled analysis of the tested workflows, not extrapolation to production or rankings of agent systems; an archival version needs independently authored cases with auditable ground truth, more than one producer, and outside reproduction.
 
 \section{Artifacts and Reproduction}
-The paper's README in the repository (\repourl) maps each number to its source file and revision, and \code{scripts/paper_numbers.py} checks every table cell against the committed results. The release example is pinned at \commitid{329a5d2}. The E1 rerun matched the frozen default-path results; its separate OPA sensitivity result is from the archive. E2 reproduced 361 rows byte for byte (185 conformance, 168 generated, eight development controls) on newer runtimes, and E3 reproduced its entire output byte for byte.
+The paper's README in the repository (\repourl) maps each number to its source file and revision, and \code{scripts/paper_numbers.py} checks the counts in the tables and text against the committed results. The release example is pinned at \commitid{329a5d2}. The E1 rerun matched the frozen default-path results; its separate OPA sensitivity result is from the archive. E2 reproduced 361 rows byte for byte (185 conformance, 168 generated, eight development controls) on newer runtimes, and E3 reproduced its entire output byte for byte.
 
 \ifdefined\paperstatements \paperstatements \fi
 
