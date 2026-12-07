@@ -1,12 +1,36 @@
 # Workshop paper draft
 
-**Is the Record Evidence? What Replay Adds to Hash and Schema Checks on Records of AI-Assisted Go/No-Go Decisions**
+**Is the Record Evidence? What Replay Adds to Go/No-Go Record Checks**
 
-Draft of 2026-11-21 for plan item P-037, revised on 2026-11-22, and on 2026-11-29 for the [Bench2Evidence](https://bench-to-evidence.github.io/) bridge at AAAI-27 ([decisions](../../.plan/decisions.md), adopted 2026-11-29). It has not been peer reviewed. The owner submits it; until this page records a submission, it has not been submitted anywhere.
+A four-page short paper, references included, for the [Bench2Evidence](https://bench-to-evidence.github.io/) bridge at AAAI-27. Drafted on 2026-11-21 for plan item P-037 and revised on 2026-11-22, 2026-11-29 and 2026-12-07 ([decisions](../../.plan/decisions.md)). It has not been peer reviewed. The owner submits it; until this page records a submission, it has not been submitted anywhere.
 
-**Before a named submission, complete the author block.** The named build lists both authors. Add each author's affiliation and contact details in `\paperaffiliation` near the top of `paper.tex` to meet the AAAI kit's address and email requirements. The anonymous build suppresses the block.
+The paper does not present the record format as new: signed, offline-verifiable receipts for agent decisions already exist, and some of their verifiers re-apply rules. It asks what replay checks beyond hash and schema checks, which rewrites need evidence held outside the record, and which gaps one schema change closes. Each question has its own synthetic cohort, and the cohorts are not pooled:
 
-The paper is four pages plus references and an appendix. It does not present the record format as new: signed, offline-verifiable receipts for agent decisions already exist, and some of their verifiers re-apply rules. It measures what recomputing the verdict from inputs kept in the record adds over a hash + JSON Schema check: on the conformance vectors, and on every single-leaf edit of the valid vectors, with digests left stale and with digests recomputed. It states that replay is a consistency check that makes a record checkable, not independent, what the records do not bind for an LLM agent, and where other work is ahead.
+| | Cohort | From |
+| --- | --- | --- |
+| E1 | 4,214 single-field edits of the 56 valid conformance vectors, with digests stale and recomputed | P-037 offline evaluation ([#324](https://github.com/BichengWang/ai-decision-system/pull/324)) |
+| E2 | 128 adverse and 40 valid generated rewrites, checked by a stronger schema, replay, a metadata receipt, a detached HMAC and a witness log | P-038 baseline ([#334](https://github.com/BichengWang/ai-decision-system/pull/334)) |
+| E3 | 24 matched schema 5 and schema 6 Decision Control cases, and the 44 archived ones | P-038 comparison after schema 6 ([#336](https://github.com/BichengWang/ai-decision-system/pull/336), [#341](https://github.com/BichengWang/ai-decision-system/pull/341)) |
+
+A seven-case release-review example ([#339](https://github.com/BichengWang/ai-decision-system/pull/339)) opens the paper: every report replays, yet five lack the evidence a release decision needs.
+
+## Before submitting (owner)
+
+- **Author block or anonymous build.** The named build lists both authors and no affiliation. Add each author's affiliation, address and email in `\paperaffiliation` near the top of `paper.tex`, or upload the anonymous build, which withholds the names, the repository URL and the commit ids. Package names and file paths still identify the repository.
+- **Venue statements.** AAAI's publications policy says the use of an AI system in developing a publication "is only allowed if its role is properly documented in the manuscript". The tracked sources carry no such statement. Build the PDF you upload from an untracked wrapper that defines `\paperstatements` (paragraphs printed before the references) and then reads `paper.tex`, as `paper-anonymous.tex` does with `\paperanonymous`, and check that PDF's page count.
+- **OpenReview.** Every author needs an active profile. Both authors must agree to share their emails with the program chairs and to the public release of the PDF and author names if the paper is accepted; the form fixes the license at CC BY 4.0. A non-archival submission is not a private submission.
+- **Presenter.** An author or a colleague must present in person in Montréal and be registered for AAAI-27. Papers cannot be presented remotely.
+- **Numbers.** `python3 scripts/paper_numbers.py`, run from the repository root, must pass after any change to the paper or to the files listed under [Where the numbers come from](#where-the-numbers-come-from).
+- **Cited drafts.** Internet-Drafts and arXiv preprints are revised often. Re-check the cited revisions before a final version.
+
+### Submission fields
+
+| Field | Text |
+| --- | --- |
+| Title | Is the Record Evidence? What Replay Adds to Go/No-Go Record Checks |
+| Keywords | decision records, deterministic replay, AI evaluation, evidence provenance, deployment audits |
+| TL;DR | On fixed synthetic go/no-go records, replay detects inconsistencies that hash and schema checks miss, but it does not establish that the recorded inputs or approvals are genuine. |
+| Abstract | The `abstract` environment of `paper.tex`, which contains no TeX macros |
 
 ## Files
 
@@ -14,7 +38,7 @@ The paper is four pages plus references and an appendix. It does not present the
 | --- | --- |
 | `paper.tex` | Source. Uses the AAAI-27 Author Kit when its two files are present, otherwise a plain two-column article with the same page geometry. |
 | `paper-anonymous.tex` | Wrapper that builds the anonymized version from `paper.tex`. |
-| `references.bib` | The cited entries only. Each was checked against its source page on 2026-11-21; the entries changed in the revision (revision 04 of the Farley draft, the MCP Tools page, the published versions of Tan et al. and South et al., the dates of the JSON Schema draft, the in-toto Statement specification) were checked on 2026-11-22, and the eight entries added on 2026-11-29 (Janus, Tracekit, Hearsay, Auditable Claims, Actions with Receipts, Luo et al., Santos-Grueiro, the Gruszka draft at revision -12) on that day, as was revision -01 of the Sahu draft. |
+| `references.bib` | Entries checked against their source pages on 2026-11-21, 2026-11-22 and 2026-11-29 for this draft and its earlier revisions. The four-page draft cites five of them. |
 | `paper.pdf` | Named build made with the kit and tectonic 0.17.0. Rebuild it after any change to the source. |
 
 ## Build
@@ -38,8 +62,8 @@ pdflatex paper && bibtex paper && pdflatex paper && pdflatex paper
 For the anonymous PDF run the same four commands on `paper-anonymous`; on Overleaf, choose `paper-anonymous.tex` as the main document.
 
 - Only tectonic builds were made. No pdfLaTeX build has been checked, and package versions differ, so re-check the page count on the PDF you submit.
-- The tracked PDF has four main-text pages plus references and an appendix. The Bench2Evidence call does not say those extra pages are exempt; use a self-contained PDF within the selected track’s total page range unless the organizers confirm otherwise.
-- The fallback layout without the kit files is only an approximation: it runs about 11 lines onto page 5 (and 13 pages in all, against 12 with the kit). Check the page limit on a build with the kit.
+- With the kit, the named and the anonymous builds are each four US Letter pages, references included, with no appendix.
+- The fallback layout without the kit files is only an approximation; check the page limit on a build with the kit.
 - Keep the sources ASCII. With the kit's Type 1 fonts under tectonic, a typed dash or curly quote is dropped without an error.
 - `paper.tex` contains three guarded shims for tectonic and a fallback preamble. pdfLaTeX skips the shims. Remove both blocks if a venue wants the kit preamble untouched.
 - `\nocopyright` removes the AAAI copyright line in the named build, as AAAI asks for workshop papers. Delete that line for an AAAI Press publication.
@@ -52,39 +76,26 @@ Use the organizer’s call and the [OpenReview submission form](https://openrevi
 | --- | --- | --- | --- | --- |
 | [Bench2Evidence bridge](https://bench-to-evidence.github.io/), AAAI-27 B2 | 2026-12-07 23:59 AoE; 2026-12-08 11:59 UTC / 19:59 Taipei in OpenReview | short 2–4 pages; full 6–8 pages; AAAI-27 format | review anonymity not stated; authors are visible to the venue on OpenReview | non-archival; the form fixes the license at CC BY 4.0 and asks for two consents |
 
-The bridge meets in Montréal on February 16–17, 2027. An author or colleague may present but must be there in person and registered with AAAI-27. If nobody can attend, the remote statement of interest is a different track, not a remote presentation option. The longer P-038 study has its own [plan and venue targets](../../.plan/decisions.md).
-
-## Before submitting
-
-- **Author block.** See the owner action at the top of this page.
-- **Results commit.** The paper uses the [published offline evaluation](../../scripts/conformance/results/RESULTS.md), regenerated at `56cdcd0` in [#324](https://github.com/BichengWang/ai-decision-system/pull/324). The [later rewrite study](../../scripts/conformance/rewrite-study/PROTOCOL.md) is separate; do not combine its denominators or claim its results in P-037.
-- **OpenReview.** Every author needs an active profile. Confirm approval to share author emails with the program chairs and to release the PDF and author names publicly if accepted. A non-archival submission is not a private submission.
-- **Use of AI tools.** Follow the venue's rule and add the statement it asks for. AAAI's publications policy says the use of an AI system in developing a publication "is only allowed if its role is properly documented in the manuscript"; the AAAI-27 call says authors "remain fully responsible for all submitted material".
-- **Double-blind venues.** The anonymous build hides the authors, the two URLs and the commit ids. The package names, command names, file paths and quoted program output (for example the message the chained example prints) still identify the repository.
-- **Cited drafts.** The Internet-Drafts are works in progress and are revised often; the Farley draft moved to revision 04 on 2026-11-22 and is cited at 04. Re-check each draft's latest revision, and whether the arXiv preprints have since been published.
-- **Appendix.** The main text points into the appendix eight times: Section 1 (Appendices C and F), Section 3 (Appendix D), Section 4 (Appendices A and B, Table 6), Section 5 (Appendix B) and the caption of Table 2 (Table 4). For a venue that allows no appendix, first reword or remove those eight references, then delete from the `\clearpage` after `\bibliography{references}` up to, not including, `\end{document}`. Deleting the appendix alone prints "??" in their place, and the build still succeeds.
-- **Numbers.** If anything under `scripts/conformance/results/` changes, update the paper.
+The bridge meets in Montréal on February 16–17, 2027. An author or colleague may present but must be there in person and registered with AAAI-27. If nobody can attend, the remote statement of interest is a different track, not a remote presentation option. P-038's own manuscript keeps its [plan and venue targets](../../.plan/decisions.md).
 
 ## Where the numbers come from
 
-Appendix F of the paper names the file behind each statement. The results in `scripts/conformance/results/` name the commit they were generated from, `56cdcd0` on main (#324), and record the git tree ids of the three packages and the evaluator. In short:
+[`scripts/paper_numbers.py`](../../scripts/paper_numbers.py) checks every table cell, and the counts the text quotes, against these files, and runs the release-review example itself.
 
-| Numbers | Source |
-| --- | --- |
-| 185 vectors (56 valid, 64 tampered, 65 invalid); 36 of 64 tampered and 6 or 12 of 65 invalid vectors accepted by the baseline; 4,214 edits, 4,184 rejected stale, 3,466 resealed, 3,474 with OPA; exit codes; record sizes | [`scripts/conformance/results/RESULTS.md`](../../scripts/conformance/results/RESULTS.md) and `results.json` next to it |
-| The baseline on the edited records: resealed, 1,104 rejected by the baseline, 2,375 (56.4%) only by the verifiers, 735 by neither, 13 only by the baseline; stale, 3,619 and 565; the split by exit code (2,263 mismatches and 112 input rejections that the baseline accepts) | `RESULTS.md`, section (c), "Hash + JSON Schema baseline on the edited records"; `results.json` at `/mutations/total/<mode>/baseline_strict` and `/mutations/by_type/<i>/<mode>/baseline_strict` |
-| Per-package rows of the sweep table | Sums of the per-record-type rows of that file |
-| The 748 passing edits by kind (333 inputs, 295 labels, 61 external-policy edits, 46 free text, 13 schema versions) | Our grouping of the per-field counts at `/mutations/by_type/<i>/resealed/undetected_field_counts`; Appendix B lists the grouping |
-| What each tampered vector is | The `note` of the vector in `ai-workflows/*/conformance/manifest.json` |
-| Canonical-form digests, replay tolerance, signing, exit codes | [`docs/DECISION_RECORDS.md`](../DECISION_RECORDS.md), [`SECURITY.md`](../../SECURITY.md) and [`.plan/decisions.md`](../../.plan/decisions.md) |
-| Policy order, reviewer rules, external policy binding | `ai-workflows/decision-control/decisioncontrol/` (`policy.py`, `store.py`, `evidence.py`, `adapters/`) |
+| Paper | Numbers | Source |
+| --- | --- | --- |
+| E1, Table 1 | Stale and resealed edits; the 2,375 verifier-only rejections split into 2,263 mismatches and 112 input rejections; 3,474 with OPA available | [`scripts/conformance/results/results.json`](../../scripts/conformance/results/results.json): `.mutations.total.<mode>.baseline_strict` and `.caller_path.total`; also [RESULTS.md](../../scripts/conformance/results/RESULTS.md) |
+| E2, Table 2 | Rejections per check and rewrite class, with each check's applicable denominator | Rows whose `corpus` is `generated` in [`cases.jsonl`](../../scripts/conformance/rewrite-study/results/cases.jsonl); definitions in the [protocol](../../scripts/conformance/rewrite-study/PROTOCOL.md) |
+| E3, Table 3 | Matched schema 5 and schema 6 outcomes and the 44 archived exits | `pairs` and `archive` in [`schema6-results.json`](../../scripts/conformance/rewrite-study/schema6-results.json); definitions in the [follow-up protocol](../../scripts/conformance/rewrite-study/POST_FIX_PROTOCOL.md) |
+| Section 1 | The seven release-review cases | [`benchmark.py`](../../ai-workflows/experiment-gate/benchmarks/release-review/benchmark.py), unchanged since `329a5d2` |
 
-Nine statements rest on the code and a scratch run instead of a committed result, each about an edit the sweep does not make: an approval by a listed reviewer written into a pending record and re-hashed; a self-approval that also renames the proposer, re-hashed; an approval by an unlisted reviewer whose name is added to the frozen list, with both digests recomputed; a self-approval rewritten as schema 2; a frozen OPA `DENY` deleted and re-hashed; a schema 2 `HOLD` record with an extra first `"decision": "SHIP"`; a model name changed in both places of an answer record and re-hashed; a record v5 whose approval is dated before its submission, or whose execution is dated before its approval, re-hashed (replay does not check that event times are in order); and one `if`/`then` schema rule that rejects the lead example. Appendix B says so.
+All three measurements were rerun on 2026-12-07 with Node v26.10.0 and Python 3.13.16. The E1 evaluator at `56cdcd0` reproduced `results.json` except its `caller_path` section, the separate run with OPA on the caller's PATH, which was not repeated. The E2 runner at `c3d25d7`, against verifiers at `2a59c6d`, reproduced all 361 rows of `cases.jsonl` byte for byte; its summary differed only in the recorded Node and Python versions. E3 reproduced `schema6-results.json` byte for byte. The [conformance README](../../scripts/conformance/README.md#matched-schema-6-follow-up) gives the commands.
 
 ## What the paper does not claim
 
 - The evaluated snapshot had no outside users, pilot, outside reproduction or outside contribution. The Node checker is a separate implementation from the same project.
 - No model or agent was run. Every answer, probability and proposal is a hand-written or synthetic fixture.
-- The rates describe this corpus and single-leaf edits. They are not detection rates for records in general or against an adversary.
+- The counts describe these cohorts and edit operators. They are not detection rates for records in general, frequencies of real incidents, or rates against an adversary.
+- E3's cases are the ones that motivated schema 6, so it is a regression check, not a holdout. It tests neither a writer who also recomputes the review binding nor a minimum schema version.
 - No claim that a record that verifies was a right or an authorized decision. Replay is a consistency check: inputs and identities are what the producer supplied, whoever rewrites a record consistently passes, and an HMAC signature names no one.
 - No compliance claim, and nothing beyond version 0.1.0 of the packages is released.

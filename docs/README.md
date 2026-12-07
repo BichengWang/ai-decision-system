@@ -14,7 +14,7 @@
 
 ## Papers
 
-- [Workshop paper draft](paper/) — Four-page draft, revised for the Bench2Evidence bridge at AAAI-27, on what recomputing a go/no-go verdict from its record adds to hash and schema checks; with build steps and the source of every number; not peer reviewed.
+- [Workshop paper draft](paper/) — Four-page short paper for the Bench2Evidence bridge at AAAI-27: what replay adds to hash and schema checks of go/no-go records, which rewrites need evidence held outside the record, and what schema 6 closes; with build steps, a number checker and the source of every number; not peer reviewed.
 
 ## Outreach and portfolio
 

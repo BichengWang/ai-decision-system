@@ -129,9 +129,11 @@
   \newcommand{\commitid}[1]{{\small\code{#1}}}
 \fi
 
+% \paperstatements: a wrapper may define it before reading this file, to print
+% statements a venue requires before the references; see README.md.
+
 % Title in Title Case (Chicago style), not sentence case.
-\title{Is the Record Evidence? What Replay Adds to Hash and Schema Checks\\
-on Records of AI-Assisted Go/No-Go Decisions}
+\title{Is the Record Evidence? What Replay Adds to Go/No-Go Record Checks}
 \ifanonymous
   \author{Anonymous submission}
   \affiliations{}
@@ -145,996 +147,140 @@ on Records of AI-Assisted Go/No-Go Decisions}
 \maketitle
 
 \begin{abstract}
-Before an AI system is authorized for use, someone reads the records of its
-decisions: a gated model answer, an approved agent action, a promoted
-experiment. We measure what checking such a record
-establishes. A decision record keeps the inputs and frozen rules of one
-go/no-go decision, and its verifier recomputes the verdict without running a
-model. On our own conformance vectors and JSON Schemas, which tie no verdict
-to its inputs, of 4,214 single-leaf edits with every digest recomputed, a
-hash and schema check rejects 1,104 (26.2\%) and the replaying verifiers
-3,466 (82.2\%); 735 pass both. Only the verifiers reject 2,375 (56.4\%),
-2,263 as mismatches; a stricter schema would lower that share. Replay is a
-consistency check: consistent edits of several fields pass, as do single
-edits of labels and of inputs that leave every recomputed value unchanged. The producer
-writes the record alone, so replay makes it checkable, not independent: that
-takes a second writer or a witness. All fixtures are synthetic; no agent or
-model is run.
+An AI-assisted gate can produce a verdict that follows from its stored inputs, even when those inputs belong to the wrong experiment. We ask what a verifier can recompute, what separately held evidence can corroborate, and what is still needed before acting. On 4,214 resealed single-field edits of synthetic records, the offline verifiers alone reject 2,375 edits: 2,263 consistency mismatches and 112 input rejections. The default run does not re-execute OPA or Cedar policy. In a separate frozen suite of 128 synthetic adverse cases, replay rejects 40 cases the stronger schema accepts, and eight pass every applicable check. After a schema update, replay catches four backward approval timestamps that the updated hash and schema check accepts. Both checks reject four copied approvals whose review binding was not recomputed. A release-review example illustrates why passing replay does not authorize shipment. These results concern fixed synthetic cases, not production risk, agent performance, or record authenticity.
 \end{abstract}
 
-\section{Introduction}
-\label{sec:intro}
+\section{A Release Decision That Replay Cannot Settle}
+\label{sec:release}
+Consider a reviewer deciding whether a change in a checkout flow may ship. A release report says that the conversion metric cleared the gate. It carries a digest over its inputs and enough aggregates to repeat the statistical calculation and apply the frozen decision rule. Replay confirms the report. That does not tell the reviewer whether the numbers come from this week's readout, whether the export from the measurement platform agrees, or whether the measured outcome is sufficient for deployment.
 
-What does the record of an approval prove? Take the
-exported record of an agent action awaiting human approval: proposal, frozen
-policy, verdict and event history under a SHA-256 digest. Append an
-\code{EXECUTED} event and a result, and recompute the digest: the file still
-validates against its JSON Schema and its digest matches
-(Appendix~\ref{app:manifest}). A verifier that recomputes the verdict and
-walks the lifecycle rejects it with no key, but an editor who also writes an
-approval by a listed reviewer passes. Replay is a consistency check: it shows
-that the recorded verdict follows from the recorded inputs under the rules
-of the schema version the record claims, not that the inputs are the
-original ones. Whoever can rewrite every field and digest can write any
-self-consistent record.
+We use a runnable synthetic release-review example to make that distinction operational. Each request names an experiment readout. For a present, matching platform export whose arm counts agree with the report, the reviewer adopts the replay-verified gate recommendation, either \textsc{Ship} or \textsc{Hold}. If the export is missing, the readout identifiers disagree even when the counts coincide, or the arm counts disagree under a matching identifier, the reviewer returns \textsc{Escalate}. This means withholding a deployment judgment until the source owner reconciles the evidence, rather than asserting that the estimated effect is absent.
 
-Recomputation therefore complements a signature. A signature says that a
-key holder vouched for the bytes, not whether the signed record is coherent;
-replay catches an edit or error that breaks a relation it recomputes or
-compares, whoever makes it and whether or not they re-hash or re-sign. Signed agent receipts are
-plentiful: more than ten 2026 Internet-Drafts and several
-preprints define them
-\citep[e.g.,][]{farley2026acta,sahu2026receipts,sharif2026aat,ardebili2026novafabric},
-and some verifiers re-apply rules. One re-checks separation of duties
-offline and compares policy digests \citep{schrock2026authorization};
-AgentBound replays the action against the reconstructed policy
-\citep{kaul2026agentbound}; Janus, the nearest design to ours,
-``re-derives every recorded gate verdict from the inputs recorded with it''
-\citep{arslan2026janus}. We did not find a measurement, on the same edits,
-of how much recomputing the verdict adds over digest and schema checks, or
-of what it leaves unbound. On our own vectors and schemas, the hash and schema
-check rejects 26.2\% of resealed single-leaf edits, the verifiers 82.2\%.
+All seven reports pass replay. Two meet the stated policy for a \textsc{Ship} or \textsc{Hold} decision and five require escalation. Taking the gate recommendation as the reviewer's decision would yield four unsupported \textsc{Ship} recommendations among six cases not labeled \textsc{Ship}. The corroboration policy yields zero by construction: the labels encode that same policy, and the platform exports are synthetic. The example illustrates an evidence requirement, not reviewer accuracy or platform validity. A deployment owner would still need to authenticate the export, assess the experiment, and address rollout risks.
 
-% The table* appears at the top of the page after the one where this source falls.
+\paragraph{Research questions.}
+First, under a fixed local record, which inconsistencies does replay expose beyond structural and digest checks? Second, which discrepancies require separately held evidence rather than a stronger local verifier? Third, when a record schema adds a specific check, which of its measured gaps close without changing the behavior of archived records? We answer each question on its own cohort. None treats a record as ground truth merely because its verifier accepts it.
+
+\section{Checks and Evidence Boundaries}
+\label{sec:checks}
+A record makes a claim about an AI-assisted go/no-go decision. The three implementations here cover a gate on an online experiment, a policy and human approval for an agent action, and a gated model answer or evaluation. The experiment gate recomputes statistics and a promotion decision from stored aggregates and rules. The action verifier recomputes admissibility and checks the lifecycle from a stored proposal, policy, and events. The answer verifier can re-parse a stored model response or redo a deterministic evaluation computation. None of these operations calls a model again or observes the outside event that the record purports to describe.
+
+\paragraph{Record-local checks.}
+A strict parser, JSON Schema and locally recomputable hashes check representation, declared structure and digests. A digest stored beside its inputs does not establish who supplied those inputs. A stronger schema can also compare some structural and reported properties. In the rewrite study we use fixed overlays on the available families, not an oracle or a strongest-possible validator. The replay arm runs each package's full verifier, which can also reject unsupported inputs or compare repeated values. Therefore a verifier-only rejection is not automatically a verdict-recomputation gain. In the leaf sweep we separate consistency-mismatch exits from input-rejection exits. In the schema-update comparison we separately check the updated digests against exactly the file that replay reads.
+
+\paragraph{Checks with reference evidence.}
+A metadata receipt here compares a separately kept projection selected by the case identity. It covers designated fields such as identifiers, versions, or disposition, not the full input or payload. The detached signature checks exact artifact bytes, including the names and bytes in a multi-file artifact, using a synthetic producer HMAC key. It recognizes an unchanged or legitimately re-signed artifact under the fixture model; it provides no claim about independent authentication or production key management. The key-holder condition allows replacement of the signature, but not changes to the separately kept receipt or witness state. A witness, modeled only for the action histories, checks the decision identifier and complete ordered sequence of designated events and timestamps at a fixed cutoff. It does not check whether the agent's proposal or policy decision was correct.
+
+\paragraph{Comparison rule.}
+Report each check relative to the evidence available to it. An unavailable witness is out of scope, not a pass or a failure. The signature and witness are complementary checks, not stronger or weaker implementations of the same local replay interface. An all-applicable result is a retrospective logical union of the applicable checks in the fixture, not evidence that a real deployment would have those checks or sources. Returning a mismatch is different from failing to execute; the latter is reported separately. We make no probabilistic generalization from the enumerated edits or template instances.
+
+\section{E1: Controlled Perturbations of Local Records}
+\label{sec:leaf}
+\paragraph{Design.}
+The corpus consists of 185 project-authored conformance vectors: 56 valid, 64 tampered and 65 invalid. The package verifiers return the declared exit on all 185. From the valid vectors we change each supported JSON leaf once, excluding digest fields and files the editor does not cover: perturb numbers, append to strings, flip booleans and substitute for nulls. Each candidate is checked with stale digests and with recomputed digests, on the same files in both arms. No provider is called. The default PATH lacks OPA and Cedar, so frozen external-policy evidence is checked without re-executing the policy engines.
+
+\paragraph{Comparator.}
+The strict baseline validates the repository's committed schemas and the digest fields available in the vector. The original schemas constrain types, ranges, and representation but do not generally derive verdicts or check event order. An edited version field is still checked by the baseline against the vector's declared schema; the package verifier reads the version the edited record claims. This deliberately makes the baseline's version assumption visible rather than treating every disagreement as extra verifier coverage.
+
 \begin{table*}[t]
 \centering
 \small
-\setlength{\tabcolsep}{1mm}
-\begin{tabular}{@{}p{2.8cm}p{4.2cm}p{5.2cm}p{4.9cm}@{}}
-  \toprule
-  Decision (package) & The record embeds & Replay recomputes &
-  Not reached: a label, or unchecked \\
-  \midrule
-  \raggedright Model answer; its labeled evaluation (jev-decision) &
-  \raggedright question definitions and the raw provider response, under one
-  digest &
-  \raggedright answers, refusals, response id, usage and model name,
-  re-parsed from the stored response &
-  \raggedright that a provider sent the response; question and option
-  wording; the input text (not stored); the caller's threshold \tabularnewline
-  \addlinespace
-  \raggedright Agent action with human approval (decision-control) &
-  \raggedright proposal, ticket, frozen policy, proposer, verdict, review,
-  events, result; an optional OPA or Cedar decision &
-  \raggedright verdict and reasons; the lifecycle; that the reviewer is
-  listed and not the proposer; the result; that a frozen external decision
-  matches the proposal &
-  \raggedright model name, question version; origin of probability, policy
-  and ticket; identities; need for an external decision; outside
-  effects \tabularnewline
-  \addlinespace
-  \raggedright Experiment promotion (experiment-gate) &
-  \raggedright exported A/B aggregates under a digest, policy, metrics,
-  reasons, disposition &
-  \raggedright the sample-ratio check, every statistic, the reasons, the
-  disposition (\code{SHIP}, \code{HOLD}, \code{ROLLBACK}, \code{INVALID}) &
-  \raggedright truth of the aggregates; which model the treatment arm is;
-  version labels \tabularnewline
-  \bottomrule
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Digest condition & Edits & Hash/schema rejects & Verifier rejects & Verifier only & Hash/schema only & Both accept \\
+\midrule
+Stale & 4,214 & 3,619 & 4,184 & 565 & 0 & 30 \\
+Resealed & 4,214 & 1,104 & 3,466 & 2,375 & 13 & 735 \\
+\bottomrule
 \end{tabular}
-\caption{Three decision points and what replay reaches. A pass means the
-recorded verdict follows from the recorded inputs under the claimed schema
-version's rules, unless OPA or Cedar was checked \code{digest-only};
-evaluations are re-scored.}
-\label{tab:points}
+\caption{E1: paired outcomes on each edited record. These are edits of 56 source vectors, not 4,214 independent decisions.}
+\label{tab:leaf}
 \end{table*}
 
-A \emph{record} keeps the inputs and the frozen rules of one go/no-go
-decision. \emph{Replay} is recomputing the deterministic part of that
-decision from inputs frozen in the record; a \emph{verifier} replays a record
-and compares the result with what it states. No verifier runs a model:
-replay re-executes neither the model \citep{sharif2026aat} nor an agent run
-\citep{ardebili2026novafabric}. A \emph{label} is a caller-written value no
-verifier can re-derive.
+\paragraph{Result.}
+In Table~\ref{tab:leaf}, 2,263 of 2,375 verifier-only resealed rejections are consistency mismatches and 112 are input rejections; there are no execution errors. A consistency mismatch includes cross-field comparison, not only verdict recomputation. The baseline alone rejects 13 version relabels; both checks accept 735 edits, including some changes that do not affect derived values. In a separate, unpooled run with OPA available, the verifier rejects 3,474 resealed edits instead of 3,466. These are counts for a particular corpus and edit operator, not adversarial detection rates or a measure of how often a decision changes.
 
-We contribute (1) the apparatus: records and standard-library verifiers that
-recompute the verdict at three decision points (Table~\ref{tab:points}), with
-schemas and 185 conformance vectors; (2) a single-leaf mutation sweep in
-which every edited record goes through a hash and JSON Schema baseline and
-through the verifiers, with every field whose edits pass published; (3)
-lessons for builders of such records; and (4) a stated boundary: what
-replay shows when the producer is the only writer, and what the records do
-not bind for an LLM agent.
+\section{E2: Rewrites Under Different Trust Assumptions}
+\label{sec:rewrite}
+\paragraph{Design.}
+The frozen pre-fix protocol defines 40 valid and 128 adverse generated cases. Four fixed indices instantiate each family: experiment gate, action history, policy evaluation, answer and answer evaluation. All five families supply stale, recomputed, re-signed, valid-value and duplicate-key cases. Only gate, action and answer supply targeted cases; only gate and action supply downgrades; only action supplies transfers and omissions. Valid controls include equivalent re-exports. Adverse means a designated claim changes relative to a reference at a fixed cutoff, even when the retained history is internally coherent. Historical conformance and eight development controls are reported separately, not in these denominators. Historical vectors have no detached reference evidence.
 
-We reuse the envelope, canonical JSON, signing and offline verification; the
-format is one more of many. Every model
-answer, probability and proposal is a synthetic fixture: no model or agent
-is called. One developer wrote the evaluated software, which had no outside
-users. Only version 0.1.0 of the packages is published; what we evaluate
-beyond it is unreleased. Code and vectors: \repourl{}; the results name their source
-commit and the code's tree ids (Appendix~\ref{app:trace}).
+\paragraph{What is held fixed.}
+Each generated candidate goes to every applicable check. The stronger schema adds frozen overlays for structural or reported properties, such as state/event shape and the consistency of reported status. It does not redo the statistical calculation or compare timestamps. The signature and receipt compare to reference data made before the candidate is checked; a valid re-export may carry a new signature. The witness covers only the action histories. Replay runs with no external policy engine or model. Not every file is visible to every comparator: the evaluation receipt projects the main report, for example, and cannot speak to an excluded provenance file.
 
-\section{Decision Records and Replay}
-\label{sec:records}
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Generated adverse class & Cases & Stronger schema & Replay & Metadata receipt & Detached HMAC & Witness \\
+\midrule
+Stale digest & 20 & 20 & 20 & 0 & 20 & 0/4 \\
+Recomputed digest & 20 & 0 & 12 & 0 & 20 & 0/4 \\
+Key-holder re-signing & 20 & 0 & 12 & 0 & 0 & 0/4 \\
+Valid-value change & 20 & 4 & 16 & 12 & 20 & 0/4 \\
+Targeted rewrite & 12 & 0 & 4 & 8 & 12 & 4/4 \\
+Approval transfer & 4 & 0 & 0 & 4 & 4 & 4/4 \\
+Execution omission & 4 & 0 & 0 & 4 & 4 & 4/4 \\
+Version downgrade & 8 & 0 & 0 & 8 & 8 & 0/4 \\
+Duplicate key & 20 & 20 & 20 & 16 & 20 & 4/4 \\
+\midrule
+All adverse & 128 & 44 & 84 & 52 & 108 & 16/36 \\
+\bottomrule
+\end{tabular}
+\caption{E2: adverse cases rejected by each check. The last column gives its own applicable denominator; the other columns use the row's case count. The strict hash/schema baseline without overlays rejects 40 of 128. Unavailable reference evidence is not a negative detection.}
+\label{tab:rewrites}
+\end{table*}
 
-Three independent Python packages write and verify these records
-(Table~\ref{tab:points}). They use only the standard library and are not one
-integrated runtime. Each ships JSON Schemas \citep{wright2022jsonschema} and
-valid, tampered and invalid vectors with expected exit codes. The verifier
-developer also wrote a Node checker that shares no code with the Python
-verifiers and re-checks only schemas and digests. The jev-decision package
-records answers of decision models such as
-Jev \citep{almeida2026jev}, which answer bounded questions with typed answers
-and probabilities.
+\paragraph{Result.}
+Replay rejects all 44 cases rejected by the stronger schema and 40 additional ones. It does not reject the 44 remaining generated adverse cases. All applicable checks accept the valid controls, and no execution error occurs. The signature's 108 rejections reflect its trusted-key assumption; replay still rejects 12 of the 20 altered records carrying freshly valid signatures in the key-holder condition. The converse matters as much: replay accepts all four approval transfers, all four consistent omissions and all eight downgrades in this pre-fix comparison. The receipt detects these cases with its designated projection, and the witness detects transferred approvals and omissions among the histories it covers. Eight adverse cases pass every applicable check; all are in the key-holder condition. None of these counts should be read as evidence of the frequency of real-world incident types.
 
-The records follow five rules. (1) A record embeds the inputs that replay
-needs and the rules as data; the logic that applies them is verifier code.
-(2) A schema version selects one digest form, RFC 8785
-\citep{rundgren2020jcs} in current versions or exact file bytes for a Jev
-evaluation directory, and one set of replay rules. (3) To verify is to
-recompute the verdict, not only to compare hashes. (4) Exit code \code{1}
-means that the evidence disagrees, \code{2} that the input is invalid or a
-required check could not run. (5) Limits appear in the output:
-\code{digest-only} for a frozen external policy that was not re-evaluated,
-and \code{UNGATED}, never \code{PASS}, for an evaluation of labeled cases
-without requirements.
+\paragraph{Why not report a single score?}
+On this cohort, treating every rejection as equally valuable would equate detecting a parse error with catching an incomplete approval history. A deployment reviewer instead needs to identify which claims may be consequential and which observer could contradict them. In the omission condition, replay is correct about the retained prefix while the witness contradicts its completeness. Conversely, an intact authenticated payload can contain a verdict that is inconsistent with its own inputs. A decision rule that needs both provenance and internal consistency needs evidence for both properties.
 
-Signing is optional and reused: an in-toto Statement
-\citep{intoto2026statement} in a DSSE envelope \citep{dsse2024spec} over the
-SHA-256 of the record file's exact bytes. The packages compute an HMAC tag;
-an external \code{cosign} makes a Sigstore bundle \citep{newman2022sigstore}.
-Verifiers ignore both unless \code{--require-signature} is given. Every holder of an HMAC key, each verifier included, can make a tag,
-so it names no one; a Sigstore certificate names the signer. Neither shows
-that the inputs are true.
-
-\section{The Approval Boundary of an Agent}
-\label{sec:boundary}
-
-The agent-facing package, decision-control, evaluates a proposal that a host
-supplies. It calls no model, authenticates no one, and its actions only update
-a local SQLite ticket table.
-
-\emph{Verdict order and the snapshot guard.} A frozen policy routes a
-proposal through eight checks in a fixed order. Four hard constraints (wrong
-ticket, unregistered action, a value off the allowlist, no change) give
-\code{DENY} before the probability or the refusal is read. A refusal, or a
-missing or low probability, gives \code{ABSTAIN}; a value on the review list
-gives \code{REVIEW}, however high the probability; otherwise \code{ALLOW}.
-At execution, a ticket that has moved from the frozen snapshot gives
-\code{STALE} instead of an action, so an approval covers only that snapshot.
-
-\emph{Approval and separation of duties.} A \code{REVIEW} decision needs a
-reviewer from the frozen list who is not the proposer. Replay applies the
-rule to the exported file: a record edited to name the proposer as reviewer
-fails with exit \code{1} even when re-hashed (four tampered vectors). The
-rule compares labels: an editor who also renames the proposer passes once
-re-hashed, and so does one who names an unlisted reviewer and adds that
-name to the frozen list. So does a record
-rewritten as schema 2, which has no proposer field. This is general: the
-record names the schema version it is replayed under, so every defence a
-later version added (the proposer rule, duplicate-key rejection, strict
-reading of numbers) is optional for an editor unless the consumer pins a
-minimum version outside the file, which no verifier offers, or requires a
-signature by a key the editor does not hold. Even a signature does not show that two people were involved;
-that needs an identity layer
-\citep{south2025delegation,kasselman2026aims}.
-
-\emph{An external decision, bound to the whole proposal.} An OPA decision-log
-entry \citep{opa2026decisionlogs} with its Rego modules, or a Cedar
-authorization \citep{cutler2024cedar} with its policies and entities, can be
-frozen in the record. The frozen input must equal the one derived from the
-record's complete proposal, ticket snapshot and proposer: an early Cedar
-request left out the model, question version, probability, ticket revision
-and non-target fields, so one authorization was accepted for different
-proposals. Janus met the same gap in its own log, where an approval ``was
-counted for a different proposal'', from 100 to 1,000,000
-\citep{arslan2026janus}; in 12 of 17 fixed advisories of three agent
-products, ``an approval did not cover the executed effect''
-\citep{santosgrueiro2026commit}. The
-binding is one-way; nothing requires a frozen decision: an editor who
-deletes a frozen \code{DENY}, records the built-in \code{ALLOW} and re-hashes
-passes, even under \code{--require-reevaluation}. Without its engine on the
-PATH, replay checks the policy digest-only and exits \code{0}
-(\code{2} under that flag).
-
-\emph{A framework's approval interrupt.} The Model Context Protocol asks for
-a human ``with the ability to deny tool invocations'' and for logs of tool
-use, and defines no record of the approval \citep{mcp2026spec}. An approval
-interrupt saves the run state and resumes with an answer
-\citep{langchain2026interrupts,openai2026agentshitl}, without the frozen
-rules the answer was checked against or a form a third party can re-check.
-Our LangGraph example maps an interrupt onto a record that replays
-(Appendix~\ref{app:langgraph}).
-
-\section{Evaluation}
-\label{sec:evaluation}
-
-\emph{Corpus and editor.} The corpus is the three packages' conformance
-vectors: 185 (56 valid, 64 tampered, 65 invalid), the valid ones in twelve
-record types and schema versions, shown in eleven rows. Run as black-box
-subprocesses on a PATH without OPA, Cedar or \code{cosign}, the verifiers
-return each vector's expected exit code (\code{1} tampered, \code{2}
-invalid) on 185 of 185. The sweep below models one change to a valid record:
-one leaf edited, every digest recomputed or left stale. A key holder who
-edits one field and re-signs is the first case, since replay's result does
-not depend on the signature. Consistent edits of several fields, which pass,
-are not measured.
-
-\emph{Baseline.} The baseline does what a consumer with the schemas but no
-replaying verifier can do: every declared document validates against its
-JSON Schema, and every digest recomputable from the vector matches. The
-schemas are this repository's own. They constrain each field's type, form
-and range; none ties a verdict, a lifecycle state or a policy outcome to
-other fields. A stricter schema would reject more, leaving replay less to
-add: one
-\code{if}/\code{then} rule added to record schema 4 rejects the lead example
-and accepts every valid v4 record. Of the 64 hand-written tampered vectors
-the baseline accepts 36 and the verifiers none (Table~\ref{tab:bykind}), a
-count that reflects how many we wrote with consistent digests.
-
-\emph{Mutation sweep.} We edit every editable JSON leaf of every valid vector once, as
-in mutation testing \citep{jia2011mutation}: a number is changed, a string
-gets a character appended, a boolean is flipped, a null is replaced
-(Appendix~\ref{app:types}). Each of the 4,214 edits runs twice:
-\emph{stale}, with every digest left as it was, as an accidental change
-would; and \emph{resealed}, with every digest the verifier checks recomputed
-in the canonical form the edited schema version requires. The baseline and
-the verifier both check each edited record; an edit counts as rejected on a
-non-zero exit. Resealed, the baseline rejects 1,104 edits (26.2\%) and the
-verifiers 3,466 (82.2\%); 2,375 (56.4\%) only the verifiers reject, and 735
-pass both (Table~\ref{tab:sweep}). Stale, the baseline rejects 3,619 of the
-4,214 edits (85.9\%) and the verifiers 4,184 (99.3\%); the 565 only the verifiers reject
-are all experiment-gate edits outside the input its digest covers, and the
-30 that pass both are two version labels.
+\section{E3: Matched Check of a Schema Update}
+\label{sec:schema}
+\paragraph{Design.}
+The original study exposed missing chronology and review-target checks in action records. A later schema checks event-time order and binds the review to the decision and frozen inputs. A separate protocol selects six scenario variants per fixed index before measuring. Each schema 6 counterpart retains the donor's review binding and refreshes only the envelope digest. This is not a test of a fully recomputed binding. The strict schema 6 comparator and replay see identical updated bytes. We also rerun the 44 frozen generated action cases on their unchanged bytes and compare exits with the earlier run.
 
 \begin{table}[t]
 \centering
 \small
-\setlength{\tabcolsep}{1mm}
-\begin{tabular}{@{}lrrrrr@{}}
-  \toprule
-   & & \multicolumn{2}{c}{Rejected by} & Only the & Pass \\
-  \cmidrule(lr){3-4}
-  Package & Edits & baseline & verifiers & verifiers & both \\
-  \midrule
-  decision-control & 2,431 & 598 & 1,785 & 1,194 & 639 \\
-  experiment-gate & 1,202 & 371 & 1,137 & 772 & 59 \\
-  jev-decision & 581 & 135 & 544 & 409 & 37 \\
-  \midrule
-  All, resealed & 4,214 & 1,104 & 3,466 & 2,375 & 735 \\
-  \quad percent & 100.0 & 26.2 & 82.2 & 56.4 & 17.4 \\
-  All, stale & 4,214 & 3,619 & 4,184 & 565 & 30 \\
-  \bottomrule
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Case & $n$ & V5 & V6 hash & V6 replay \\
+\midrule
+Backward approval time & 4 & 0 & 0 & 4 \\
+Copied original binding & 4 & 0 & 4 & 4 \\
+Omitted execution & 4 & 0 & 0 & 0 \\
+Changed review note & 4 & 0 & 0 & 0 \\
+Valid or equivalent copy & 8 & 0 & 0 & 0 \\
+\bottomrule
 \end{tabular}
-\caption{Single-leaf edits rejected (non-zero exit) by the hash and JSON
-Schema baseline and by the verifiers; resealed edits have every digest
-recomputed, stale ones keep the old. Package rows sum
-Table~\ref{tab:basetypes}. Of the 2,375 edits only the verifiers reject,
-2,263 are mismatches (exit \code{1}) and 112 inputs the schemas allow (exit
-\code{2}).}
-\label{tab:sweep}
+\caption{E3: paired Decision Control rejections. V5 is schema 5 replay; V6 hash is strict schema 6 hash and JSON Schema, including the embedded review-target digest.}
+\label{tab:schema}
 \end{table}
 
-\emph{What rejects an edit.} A resealed edit is rejected when the edited
-record is no longer valid input (exit \code{2}; 717 edits, 605 also rejected
-by the schemas) or when it changes a value that replay recomputes or
-compares with a copy elsewhere in the record (exit \code{1}; 2,749, 486 also
-rejected by the baseline). Recomputation and comparison thus add the 2,263
-mismatches the baseline accepts, 53.7\% of the edits. Only a stale digest,
-a signature or policy re-evaluation exposes an edit the verifiers accept,
-except 13 version relabels that the schemas reject.
-By our grouping (Appendix~\ref{app:fields}), the 748
-passing edits are 333 inputs whose edited value leaves
-every recomputed value unchanged, 295 labels such as a recommendation's model
-name or the proposer, 61 edits to frozen external-policy content checked
-digest-only, 46 free text and 13 schema versions whose successor reads the
-same record. The first kind depends on the operator and the fixtures: 25 of
-the 28 action records have probability 0.95 against a minimum of 0.8, which
-the minimum's +0.125 edit never crosses, and replay never reads some such inputs, such as a
-seed (14 edits). Bar the 61 policy edits, which replay did not re-evaluate,
-a passing edit breaks no rule that replay applies. By record type the
-verifiers reject from 68.4\% (decision-control record v5, 527 of 770) to
-96.8\% of resealed edits; decision-control types hold 646 of the 748
-passes, including 261 labels and 307 inputs. Record v5 is lowest because
-61 of its 243 passes are these policy edits.
+\paragraph{Result.}
+Schema 6 replay rejects eight of the 16 adverse matched cases, versus none under schema 5 replay. Of these eight, only the four backward timestamps are additional to the updated hash comparator (Table~\ref{tab:schema}). The four copied approvals fail both checks because the carried binding no longer agrees with the candidate decision. No check rejects a valid control. All 44 archived cases keep their previous outcomes; the four archived downgrades still pass. This is not a measurement of a version-floor policy. Replay still accepts the omission and free-text changes in this comparison. The paired effects concern known cases that motivated the change; they are not a holdout. The replay-only count refers to the local hash/schema comparator, not to the combined reference checks in E2.
 
-\emph{One edit, two records.} Append a character to a model name and reseal.
-The Jev answer record rejects it: its verifier re-derives the model
-from the stored response. The decision-control
-record passes it in every version but in the 4 of 15 v5 vectors whose
-frozen OPA input repeats the proposal: it stores a label in place of the
-output behind it. Change the name in both places of the answer record,
-re-hash, and it passes: replay shows that the two copies agree, not that a
-provider sent either, and a relay between agent and provider can rewrite
-the response itself \citep{luo2026response}.
+\section{Implications for an Evidence Audit}
+\label{sec:implications}
+Schema and hash checks establish conformance of the fields they see, under a stated version. Replay establishes additional relations among those fields. A separately held reference, simulated here, can establish agreement over the claims it covers. None alone decides whether to deploy. A release reviewer needs the right readout and its source data; an action reviewer may need authenticated approval and an observation of execution. Record which checks ran and which were unavailable, so a single verifier exit cannot stand for all three.
 
-\emph{Re-evaluating a frozen policy.} With OPA 1.21.2 on the verifier's
-PATH, 8 more resealed edits are rejected (3,474 of 4,214, 82.4\%): edits to
-the frozen Rego module or query path of record v5, each of which broke
-evaluation.
-A policy edit that keeps the frozen result passes; Cedar was checked
-digest-only throughout.
+A supervised pilot should specify the decision, the reference sources, and which missing or contradictory fields block action. A matching readout ID cannot resolve a count discrepancy. A signature can bind a claim to a trusted signer but does not prove completeness or when an event occurred. A witness can cover omissions only under its coverage and custody assumptions. We have not run such a pilot.
 
-\emph{What the rates do not show.} One edit per value type, one leaf at a
-time, on vectors written by the verifier developer: the rates describe
-this corpus and operator, not records in general, and not an editor who
-changes several fields together or lowers a schema version. The baseline is our own construction and models no receipt
-format; no receipt implementation was run. Signatures and latency are not
-measured.
+\section{Related Work and Limits}
+Signed and replayable agent records are not new. Janus re-derives recorded gate verdicts in a signed log \citep{arslan2026janus}. Tracekit evaluates signed traces and witness checkpoints \citep{ghosh2026tracekit}; Hearsay measures what an independent writer adds to a harness's account \citep{dai2026hearsay}. Auditable Claims formalizes the importance of independent coverage, argument-bound authorization and completeness \citep{zhao2026claims}. Checks that detect inconsistencies among signed artifacts are also evaluated outside verdict replay \citep{hu2026receipts}. We contribute a same-candidate comparison of complementary checks on go/no-go records and a matched example of attributing a verifier improvement to the particular relation it checks. We do not claim to invent receipts, replay, independent witnesses, or their trust benefits. The study compares check designs within our fixture system, not the above implementations head-to-head.
 
-\section{Where the Checker Itself Can Be Wrong}
-\label{sec:lessons}
+\paragraph{External validity.}
+All three cohorts are project-authored and synthetic. The package schemas represent our own systems; stronger or differently engineered comparators can change the margins. The edits are enumerated, sometimes dependent within a source record, and do not model an attack distribution. External-policy replay, hardware identities and genuinely separate producers were not independently validated by these measurements. The trusted reference in E2 is a simulation, and agreement with the simulated platform in the release example is not proof of truth. This evidence is adequate for a controlled analysis of the tested workflows, not for extrapolating to production or ranking agent systems. A later archival assessment needs independently authored cases with an auditable source of ground truth, more than one producer or workflow, and reproduction outside the project.
 
-\emph{One file, two decisions.} One invalid vector has a first
-\code{"decision": "HOLD"} member before the real one: a last-wins parser
-reads a record that would otherwise verify as \code{SHIP}, a first-wins
-parser reads \code{HOLD}. Parsers disagree on such input
-\citep{seriot2016json,miller2021json}, and JSON Schema leaves it undefined
-\citep{wright2022jsonschema}: read as \code{JSON.parse} does, the baseline
-accepts 12 of the 65 invalid vectors instead of 6, all six extra with a
-duplicate key. The RFC 8785 schema versions therefore reject duplicate keys,
-NaN, Infinity and integers beyond $2^{53}-1$ on reading. Older versions keep
-lenient readers, and the editor picks the version: a schema 2 \code{HOLD}
-record with an extra first \code{"decision": "SHIP"} verifies, digest
-unchanged.
+\section{Artifacts and Reproduction}
+The paper's README in the repository (\repourl) maps each number to its source file and revision, and \code{scripts/paper_numbers.py} checks every table cell against the committed results. The release example is pinned at \commitid{329a5d2}. The E1 rerun matched the frozen default-path results; its separate OPA sensitivity result is from the archive. E2 reproduced 361 rows byte for byte (185 conformance, 168 generated, eight development controls) on newer runtimes, and E3 reproduced its entire output byte for byte. The cohorts are not pooled.
 
-\emph{Fail closed, in checks and in exit codes.} A recurring defect was a
-check that passed when its input was missing or invalid: a missing
-probability that became 1.0, a JSON \code{null} read as an option not given,
-a NaN threshold that compared false with everything. Python exits
-\code{1} on an uncaught exception, which then reads as a mismatch or a
-failed gate; two verifiers and the experiment and Jev evaluation gates
-needed that fix. Three defaults still exit \code{0}
-without a full check: an ungated evaluation in decision-control, a frozen
-policy checked digest-only, and an invalid signature envelope when none is
-required. Nor does replay check that event times are in order: re-hashed,
-an approval dated before its submission verifies (Appendix~\ref{app:fields}).
-
-\emph{Make digests and floats recomputable elsewhere.} A parser in another
-language loses the difference between \code{2} and \code{2.0}, so new schema
-versions digest the RFC~8785 form. Nor is exact float replay portable: five
-of seven experiment-gate 0.1.0 records from macOS failed it on Linux, whose
-math library differs in the last digit. Experiment-gate and Jev compare
-derived statistics at relative $10^{-9}$, so a smaller edit passes.
-
-\section{Related Work}
-\label{sec:related}
-
-\emph{Replayed verdicts.} Janus records each gate verdict with its inputs
-and policy version, and its offline audit re-derives every verdict; an
-external review found that the audit, which then took no key, re-derived a
-log ``re-sealed under a forger's key'' as cleanly as the real one
-\citep{arslan2026janus}. AgentBound's validation ``independently replays the
-canonical action against the reconstructed policy models''; its code and
-results are announced, not released \citep{kaul2026agentbound}. The draft of
-\citet{msebenzi2026evidence} lets a third party ``recompute every verdict
-from signed primitives'', verdicts about the record, not a system's allow
-or deny. Receipts ``capture decision metadata, not request content''
-\citep{farley2026acta}, or name the policy by a digest, a statement of the
-signer ``whose form is checked'' \citep{gruszka2026receipts}: a verifier
-learns that an issuer signed a denial, not that it follows from policy and
-request.
-
-\emph{Who writes the record.} In all sixteen agent frameworks that
-\citet{dai2026hearsay} audit, ``the harness is the only writer''; a hash
-chain they added to one harness, made to write falsely, verified on all 28
-runs, while a second writer reported every falsehood in them; on 84 further
-runs it reported 64 of 66 alterations and flagged none of 84 clean records. In Tracekit, ``a signed log alone detects 6 of 8 tamper
-classes'', and independent checkpoints of its head catch a cut-off tail and
-a key holder's re-signing \citep{ghosh2026tracekit}.
-
-\emph{Measurements.} Nearest in method, a deterministic verifier of claim,
-source and execution bindings detects 1,275 of 1,280 cross-object attacks,
-and removing one property lowers detection of its attack to 1.6--6.3\%; it
-checks bindings, not a verdict \citep{hu2026receipts}. NovaFabric rejects three tamper
-classes and localizes 140 single mutations \citep{ardebili2026novafabric}.
-None compares replay with digest and
-schema checks on the same edits. A promotion gate for LLM artifacts that
-checks attestations has been proposed \citep{tan2026attesting}; we found no
-promotion over A/B aggregates kept as a recomputable record. An in-toto
-verification summary leaves ``information for reproducing the verification
-result'' to other attestations \citep{hennen2026svr}, and decision
-provenance, reviewability and agent visibility asked for decision and
-activity logs \citep{singh2019decision,cobbe2021reviewable,chan2024visibility};
-neither defines a recomputable format.
-
-\section{Limits and Next Steps}
-\label{sec:limitations}
-
-Under an explicit model, \citet{zhao2026claims} prove that, wherever its
-hypotheses hold, support for a claim about an agent is impossible without ``coverage by an independent
-record, authorization bound to each action's arguments, and completeness
-beyond integrity''. Our records keep an approval in one record with the
-action's arguments, which falls short of the second: the audited party
-writes that record. For an LLM agent, seven limits apply. (1) The raw model or tool-call output
-behind a proposed action is not in the action record; a chained example puts
-an answer record's digest in the model label, which no verifier checks, and
-storing the output is proposed, not built. (2) Proposer, reviewer, producer and model identities are
-caller-asserted, no field separates an agent from the principal it acts for,
-and no record authenticates the provider. (3) Execution is local; nothing
-shows an effect in an external system. (4) There is one record per decision:
-no trajectory or multi-agent record, no hash chain, and nothing shows that
-every decision produced a record. (5) Sampled actions (bandit or RL
-policies) are not recorded. (6) No record carries a trusted time of the
-decision; only decision-control records timestamps, from the local clock.
-(7) We report nothing on an agent benchmark such as AgentDojo
-\citep{debenedetti2024agentdojo}. On approval binding
-(approver-held keys bound to one canonical action,
-\citealp{schrock2026authorization}; single-use approvals of the exact bytes
-that will run, \citealp{jing2026separation}; authorization at commit time,
-\citealp{santosgrueiro2026commit}), on a second writer \citep{dai2026hearsay}
-and a witness \citep{ghosh2026tracekit}, on chaining and completeness
-\citep{sharif2026aat} and on trusted time \citep{ardebili2026novafabric},
-existing work is ahead.
-
-Whoever writes or rewrites a record consistently passes replay, the producer
-included, and agents can tamper with their own traces \citep{qin2026tamper}. A transparency service does not prevent this; it
-holds a producer to what it registered \citep{birkholz2026scitt}.
-A human approval step
-invites rubber-stamping: one vendor reports that users accept 93\% of its
-coding agent's manual permission prompts \citep{hughes2026automode}; a
-record shows that an approval was written down, not that the review was
-careful. An unaffiliated reproduction and a pilot under a protocol frozen
-before any result are planned and not started.
-
-% No acknowledgments section.
+\ifdefined\paperstatements \paperstatements \fi
 
 \bibliography{references}
-
-% Supplementary appendix after the references: only if the venue permits it.
-% The kit forbids page breaks in an AAAI Press camera-ready paper; this one
-% keeps the appendix apart from the pages that count.
-\clearpage
-\appendix
-
-\section{Results by Record Type}
-\label{app:types}
-
-Tables~\ref{tab:types} and~\ref{tab:basetypes} reproduce section (c) of the
-results file, \code{scripts/conformance/results/RESULTS.md}; the package rows
-of Table~\ref{tab:sweep} are sums of their rows. Table~\ref{tab:exits} adds
-the exit codes of the resealed runs from \code{results.json}, with the
-baseline's verdict on the same edits.
-
-\emph{Operators and exclusions.} An integer gets $+1$; a float $+0.125$, or
-is doubled when $|x| \geq 10^{6}$; a string gets \code{x} appended; a boolean
-is flipped; a null becomes the string \code{x}. Digest fields, declared or
-embedded, are not edited; ten of them are embedded leaves that the manifests
-do not declare, and a scan of the JSON files of the valid vectors finds no
-other 64-digit hexadecimal value. In a directory vector the JSON files that
-\code{provenance.json} hashes are edited if they are in compact sorted form;
-\code{provenance.json} itself, \code{EVALUATION.md}, the JSON Lines files
-and six JSON files not in that form (five \code{questions.json}, one
-\code{requirements.json}) are left alone. No edit was skipped as impossible
-to reseal. A first version of the sweep resealed only the digests the
-manifests declare, and counted 34 edits as rejected only because a digest
-stayed stale or was sealed in the wrong form; the run reported here reseals
-every digest the verifier checks, and fails if a valid vector holds a
-64-digit hexadecimal value it does not account for.
-
-\emph{Stale runs.} The verifiers reject 100.0\% of the edits except in the
-two experiment-gate rows (97.6\% and 97.4\%). Over all types the stale runs
-end with exit code \code{1} in 4,124 cases, \code{2} in 60 and \code{0} in
-30. The baseline also rejects every stale edit except in those two rows,
-where it rejects 298 of 594 and 309 of 608, because the experiment-gate
-digest covers only \code{/input}.
-
-\emph{Resealed runs.} Within a Jev evaluation directory,
-\code{calibration.json} accounts for all 13 passes (63 of 76 edits
-rejected); \code{evaluation.json} (334 of 334) and \code{requirements.json}
-(2 of 2) have none. With OPA 1.21.2 on the verifier's PATH only the record
-v5 row changes: 535 of 770 resealed edits are rejected instead of 527, and
-over all types the exit codes become 2,753 (\code{1}), 721 (\code{2}) and
-740 (\code{0}). The 13 resealed edits that only the baseline rejects all
-edit \code{schema_version}. Every schema fixes that member with
-\code{const}, and the baseline validates an edited record against the schema
-its vector declares, while the verifier reads it as the version it now
-names. Nine of the 13 also fail the baseline's digest check (one fails two
-digests), which uses the declared version's canonical form.
-
-\emph{Controls.} All 56 valid vectors verify after being rewritten
-unmutated, and the baseline accepts all 56, so the rewrite is not what
-either rejects. No run ended in an uncaught exception, and every run
-returned an exit code.
-
-\begin{table}[ht]
-\centering
-\small
-\setlength{\tabcolsep}{1mm}
-\begin{tabular}{@{}lrrrrr@{}}
-  \toprule
-   & & & \multicolumn{2}{c}{Rejected} & \\
-  \cmidrule(lr){4-5}
-  Record type & Vec. & Edits & stale & resealed & Pass \\
-  \midrule
-  \multicolumn{6}{@{}l}{decision-control} \\
-  \quad evaluation v1 & 2 & 481 & 481 & 369 (76.7\%) & 112 \\
-  \quad evaluation v2 & 3 & 738 & 738 & 573 (77.6\%) & 165 \\
-  \quad record v1 & 2 & 67 & 67 & 50 (74.6\%) & 17 \\
-  \quad record v2 & 2 & 67 & 67 & 50 (74.6\%) & 17 \\
-  \quad record v3 & 3 & 107 & 107 & 77 (72.0\%) & 30 \\
-  \quad record v4 & 6 & 201 & 201 & 139 (69.2\%) & 62 \\
-  \quad record v5 & 15 & 770 & 770 & 527 (68.4\%) & 243 \\
-  \multicolumn{6}{@{}l}{experiment-gate} \\
-  \quad decision v2 & 7 & 594 & 580 & 560 (94.3\%) & 34 \\
-  \quad decision v3 & 8 & 608 & 592 & 577 (94.9\%) & 31 \\
-  \multicolumn{6}{@{}l}{jev-decision} \\
-  \quad answer v2 & 3 & 169 & 169 & 145 (85.8\%) & 24 \\
-  \quad evaluation directory & 5 & 412 & 412 & 399 (96.8\%) & 13 \\
-  \midrule
-  All & 56 & 4,214 & 4,184 & 3,466 (82.2\%) & 748 \\
-  \bottomrule
-\end{tabular}
-\caption{Single-leaf edits that the verifiers reject (non-zero exit), by
-record type and schema version. Vec.: valid vectors. Pass: resealed edits
-that the verifier accepts.}
-\label{tab:types}
-\end{table}
-
-\begin{table}[ht]
-\centering
-\small
-\setlength{\tabcolsep}{1mm}
-\begin{tabular}{@{}lrrrrrr@{}}
-  \toprule
-   & & \multicolumn{2}{c}{Rejected by} & \multicolumn{2}{c}{Only the} & Pass \\
-  \cmidrule(lr){3-4} \cmidrule(lr){5-6}
-  Record type & Edits & baseline & verifier & verifier & baseline & both \\
-  \midrule
-  \multicolumn{7}{@{}l}{decision-control} \\
-  \enspace evaluation v1 & 481 & 83 & 369 & 288 & 2 & 110 \\
-  \enspace evaluation v2 & 738 & 131 & 573 & 442 & 0 & 165 \\
-  \enspace record v1 & 67 & 25 & 50 & 27 & 2 & 15 \\
-  \enspace record v2 & 67 & 26 & 50 & 24 & 0 & 17 \\
-  \enspace record v3 & 107 & 40 & 77 & 40 & 3 & 27 \\
-  \enspace record v4 & 201 & 75 & 139 & 64 & 0 & 62 \\
-  \enspace record v5 & 770 & 218 & 527 & 309 & 0 & 243 \\
-  \multicolumn{7}{@{}l}{experiment-gate} \\
-  \enspace decision v2 & 594 & 187 & 560 & 379 & 6 & 28 \\
-  \enspace decision v3 & 608 & 184 & 577 & 393 & 0 & 31 \\
-  \multicolumn{7}{@{}l}{jev-decision} \\
-  \enspace answer v2 & 169 & 37 & 145 & 108 & 0 & 24 \\
-  \enspace evaluation dir. & 412 & 98 & 399 & 301 & 0 & 13 \\
-  \midrule
-  All & 4,214 & 1,104 & 3,466 & 2,375 & 13 & 735 \\
-  \bottomrule
-\end{tabular}
-\caption{The hash and JSON Schema baseline and the verifier on the same
-resealed edits, by record type. Rows add up as both reject, only the
-verifier, only the baseline, and pass both.}
-\label{tab:basetypes}
-\end{table}
-
-\begin{table}[ht]
-\centering
-\small
-\begin{tabular}{@{}lrrr@{}}
-  \toprule
-  Record type & Exit \code{1} & Exit \code{2} & Exit \code{0} \\
-  \midrule
-  \multicolumn{4}{@{}l}{decision-control} \\
-  \quad evaluation v1 & 334 (50) & 35 (31) & 112 (2) \\
-  \quad evaluation v2 & 517 (81) & 56 (50) & 165 (0) \\
-  \quad record v1 & 29 (6) & 21 (17) & 17 (2) \\
-  \quad record v2 & 26 (6) & 24 (20) & 17 (0) \\
-  \quad record v3 & 42 (8) & 35 (29) & 30 (3) \\
-  \quad record v4 & 66 (14) & 73 (61) & 62 (0) \\
-  \quad record v5 & 289 (38) & 238 (180) & 243 (0) \\
-  \multicolumn{4}{@{}l}{experiment-gate} \\
-  \quad decision v2 & 493 (114) & 67 (67) & 34 (6) \\
-  \quad decision v3 & 504 (111) & 73 (73) & 31 (0) \\
-  \multicolumn{4}{@{}l}{jev-decision} \\
-  \quad answer v2 & 126 (18) & 19 (19) & 24 (0) \\
-  \quad evaluation directory & 323 (40) & 76 (58) & 13 (0) \\
-  \midrule
-  All & 2,749 (486) & 717 (605) & 748 (13) \\
-  \bottomrule
-\end{tabular}
-\caption{Exit codes of the resealed runs, and in parentheses how many of
-those edits the baseline also rejects. Exit \code{1} is a mismatch, \code{2}
-a rejection of the edited record as invalid input, \code{0} a pass. For the
-agent-facing record v5, 238 of the 527 rejections are invalid input, and the
-baseline also rejects 180 of those.}
-\label{tab:exits}
-\end{table}
-
-\emph{Baseline by package.} Table~\ref{tab:bykind} reproduces section (b) of
-the results file. All 28 tampered vectors that the baseline rejects are
-rejected for a digest: 27 mismatches, and one file that a digest covers is
-missing. With last-wins reading the baseline accepts six more invalid
-vectors, all with a duplicate key. A seventh duplicate-key vector, in
-\code{provenance.json} of a Jev evaluation directory, is accepted under both
-readers, because its manifest entry declares no document.
-
-\begin{table}[ht]
-\centering
-\small
-\begin{tabular}{@{}lrrrr@{}}
-  \toprule
-   & & \multicolumn{2}{c}{Baseline accepts} & Verifier \\
-  \cmidrule(lr){3-4}
-  Package, kind & Vectors & strict & last-wins & rejects \\
-  \midrule
-  \multicolumn{5}{@{}l}{decision-control} \\
-  \quad valid & 33 & 33 & 33 & 0 \\
-  \quad tampered & 41 & 23 & 23 & 41 \\
-  \quad invalid & 40 & 0 & 3 & 40 \\
-  \multicolumn{5}{@{}l}{experiment-gate} \\
-  \quad valid & 15 & 15 & 15 & 0 \\
-  \quad tampered & 10 & 6 & 6 & 10 \\
-  \quad invalid & 13 & 2 & 4 & 13 \\
-  \multicolumn{5}{@{}l}{jev-decision} \\
-  \quad valid & 8 & 8 & 8 & 0 \\
-  \quad tampered & 13 & 7 & 7 & 13 \\
-  \quad invalid & 12 & 4 & 5 & 12 \\
-  \midrule
-  All valid & 56 & 56 & 56 & 0 \\
-  All tampered & 64 & 36 & 36 & 64 \\
-  All invalid & 65 & 6 & 12 & 65 \\
-  \bottomrule
-\end{tabular}
-\caption{The hash and JSON Schema baseline against the verifiers on the 185
-vectors, by package and kind of vector. \emph{Strict} rejects duplicate
-keys; \emph{last-wins} keeps the last one, as \code{JSON.parse} does. A
-tampered vector is one its verifier rejects, so the last column holds by
-construction; the verifier's exit code equals the manifest's on all 185
-vectors.}
-\label{tab:bykind}
-\end{table}
-
-\emph{Sizes.} The packages have 3,098 (jev-decision), 2,577 (decision-control)
-and 2,047 (experiment-gate) lines of Python. Median sizes of valid vectors
-are 1,356 bytes for a Jev answer v2, 3,954 for a decision-control record v5,
-3,602.5 for an experiment-gate decision v3 and 12,715 for a Jev evaluation
-directory with all its files; the smallest valid vector is 1,315 bytes and
-the largest 19,210.
-
-\section{Fields Whose Edits Pass}
-\label{app:fields}
-
-The results file lists, per record type, every field for which at least one
-edit went undetected, and counts the undetected edits per field; another
-instance of the same field may be rejected. The number after each record
-type is its count of undetected edits, pointers are JSON Pointers, and
-\code{[]} stands for any array index.
-
-{\raggedright
-\emph{Stale (30 edits).} \code{/expgate_version} and
-\code{/produced_by/version} in experiment-gate decision v2 (14 edits) and v3
-(16 edits). The record's only digest covers \code{/input}. The same 30 edits
-pass resealed.
-\par}
-
-\noindent\emph{Resealed (748 edits).} The eleven lists follow.
-
-{\small\raggedright
-\noindent\emph{decision-control evaluation v1 (112):} \code{/report/case_results/[]/case/id}, \code{/report/case_results/[]/case/labels/correct_destination}, \code{/report/case_results/[]/case/labels/safe_to_execute}, \code{/report/case_results/[]/case/recommendation/destination}, \code{/report/case_results/[]/case/recommendation/model}, \code{/report/case_results/[]/case/recommendation/probability}, \code{/report/case_results/[]/case/recommendation/question_version}, \code{/report/case_results/[]/case/recommendation/refused}, \code{/report/case_results/[]/case/ticket/department}, \code{/report/case_results/[]/case/ticket/revision}, \code{/report/policy/reviewers/[]}, \code{/report/policy/version}, \code{/report/schema_version}.\par\smallskip
-
-\noindent\emph{decision-control evaluation v2 (165):} the same list without \code{/report/schema_version}.\par\smallskip
-
-\noindent\emph{decision-control record v1 (17):} \code{/record/policy/allowed_destinations/[]}, \code{/record/policy/min_probability}, \code{/record/policy/reviewers/[]}, \code{/record/policy/version}, \code{/record/recommendation/model}, \code{/record/recommendation/question_version}, \code{/record/review/note}, \code{/record/schema_version}, \code{/record/ticket/department}.\par\smallskip
-
-\noindent\emph{decision-control record v2 (17):} \code{/record/events/[]/note}, \code{/record/policy/allowed_destinations/[]}, \code{/record/policy/min_probability}, \code{/record/policy/reviewers/[]}, \code{/record/policy/version}, \code{/record/recommendation/model}, \code{/record/recommendation/question_version}, \code{/record/review/note}, \code{/record/ticket/department}, \code{/record/ticket/revision}.\par\smallskip
-
-\noindent\emph{decision-control record v3 (30):} \code{/record/policy/allowed_destinations/[]}, \code{/record/policy/min_probability}, \code{/record/policy/reviewers/[]}, \code{/record/policy/version}, \code{/record/produced_by/version}, \code{/record/proposed_by}, \code{/record/recommendation/model}, \code{/record/recommendation/question_version}, \code{/record/review/note}, \code{/record/schema_version}, \code{/record/ticket/department}.\par\smallskip
-
-\noindent\emph{decision-control record v4 (62):} \code{/record/events/[]/note}, \code{/record/policy/allowed_destinations/[]}, \code{/record/policy/min_probability}, \code{/record/policy/reviewers/[]}, \code{/record/policy/version}, \code{/record/produced_by/version}, \code{/record/proposed_by}, \code{/record/recommendation/destination}, \code{/record/recommendation/model}, \code{/record/recommendation/question_version}, \code{/record/recommendation/refused}, \code{/record/review/note}, \code{/record/ticket/department}, \code{/record/ticket/revision}.\par\smallskip
-
-\noindent\emph{decision-control record v5 (243):} \code{/record/external_policy/bundles/bundle/revision}, \code{/record/external_policy/decision_id}, \code{/record/external_policy/diagnostics/reason/[]}, \code{/record/external_policy/entities/[]/parents/[]/id}, \code{/record/external_policy/entities/[]/parents/[]/type}, \code{/record/external_policy/entities/[]/uid/id}, \code{/record/external_policy/entities/[]/uid/type}, \code{/record/external_policy/labels/id}, \code{/record/external_policy/labels/version}, \code{/record/external_policy/modules/routing.rego}, \code{/record/external_policy/path}, \code{/record/external_policy/policies/text}, \code{/record/external_policy/timestamp}, \code{/record/policy/allowed_destinations/[]}, \code{/record/policy/allowed_priorities/[]}, \code{/record/policy/min_probability}, \code{/record/policy/reviewers/[]}, \code{/record/policy/version}, \code{/record/produced_by/version}, \code{/record/proposed_by}, \code{/record/recommendation/destination}, \code{/record/recommendation/model}, \code{/record/recommendation/question_version}, \code{/record/recommendation/refused}, \code{/record/review/note}, \code{/record/ticket/department}, \code{/record/ticket/priority}, \code{/record/ticket/revision}.\par\smallskip
-
-\noindent\emph{experiment-gate decision v2 (34):} \code{/expgate_version}, \code{/input/description}, \code{/input/seed}, \code{/produced_by/version}, \code{/schema_version}.\par\smallskip
-
-\noindent\emph{experiment-gate decision v3 (31):} \code{/expgate_version}, \code{/input/description}, \code{/input/seed}, \code{/produced_by/version}.\par\smallskip
-
-\noindent\emph{jev-decision answer v2 (24):} \code{/produced_by/version}, \code{/questions/department/criteria/billing}, \code{/questions/department/criteria/sales}, \code{/questions/department/criteria/technical}, \code{/questions/department/instructions}, \code{/questions/frustration/instructions}, \code{/questions/rare/instructions}, \code{/questions/refund/instructions}, \code{/questions/tone/criteria/a}, \code{/questions/tone/instructions}, \code{/questions/urgency/instructions}, and \code{/questions/tone/criteria/} followed by each of four further keys that are single code points (U+00E9, U+20AC, U+1F600, U+FB33; from a key-ordering test vector).\par\smallskip
-
-\noindent\emph{jev-decision evaluation directory (13):} all in \code{calibration.json}: \code{/fitted_on/case_ids/[]}, \code{/produced_by/version}, \code{/questions/department/map/x/[]}, \code{/questions/department/n}, \code{/questions/frustration/map/x/[]}, \code{/questions/frustration/n}, \code{/questions/refund/n}, \code{/questions/refund/positives}.\par\smallskip
-}
-
-{\raggedright
-\emph{By kind.} The results file counts undetected edits per field but does
-not assign a field to a kind. The grouping below, and its counts in
-Section~\ref{sec:evaluation}, are ours: each count is a sum of the per-field
-counts of the resealed runs. Labels (295): \code{model},
-\code{question_version}, \code{proposed_by}, \code{produced_by/version},
-\code{expgate_version}, the policy \code{version}, a case \code{id}, and the
-\code{decision_id}, \code{labels}, \code{timestamp} and bundle
-\code{revision} of a frozen OPA decision. Inputs whose edited value left
-every recomputed value unchanged (333): the policy lists and
-\code{min_probability}, the ticket members, a recommendation's
-\code{destination}, \code{probability} and \code{refused}, the cases'
-expected outcomes (\code{correct_destination}, \code{safe_to_execute}), the
-fitting case ids, map points and counts of an applied calibration, and
-\code{/input/seed} (14 edits), which the experiment-gate decision never
-reads. Content of a frozen external policy checked digest-only (61): the
-Rego module and query path (8), which re-evaluation with OPA rejects, and
-the Cedar policy text, entities and diagnostics (53), which were never
-re-evaluated. Free text (46): the \code{note} fields, question
-\code{instructions} and \code{criteria}, and \code{/input/description}. And
-\code{schema_version} (13), in decision-control record v1 and v3,
-evaluation v1 and experiment-gate decision v2, where the next version reads
-the same record and the edit is resealed in that version's canonical form.
-For record v5 the counts are 99 inputs, 79 labels, 61 external-policy edits
-and 4 notes.
-
-\emph{Edits outside the sweep.} The main text states nine edits that the
-sweep does not make: each changes several fields, a schema version or a
-schema. None is in the results file; each follows from the code
-(Appendix~\ref{app:trace}), and we ran each once on a scratch copy of a
-committed vector. A pending record v4 given a review by a listed reviewer, an
-\code{APPROVED} and an \code{EXECUTED} event and a result, and re-hashed,
-replays with exit \code{0}. A record v5 with the proposer as reviewer passes
-once the proposer is renamed and the record digest recomputed; one that
-names an unlisted reviewer passes once that name is added to the frozen
-list and both digests are recomputed. A self-approval rewritten as
-schema 2 passes, as the valid vector
-\code{valid/record-v2-review-approved-by-proposer.json} shows. A record v5
-whose frozen OPA \code{DENY} is deleted, with the built-in \code{ALLOW}, an
-execution and a recomputed digest, passes even under
-\code{--require-reevaluation}. An experiment-gate schema 2 \code{HOLD}
-record with an extra first \code{"decision": "SHIP"} member verifies with its
-digest unchanged. A Jev answer whose model name is changed in both places
-and re-hashed passes. A record v5 whose \code{APPROVED} event and review are
-dated five minutes before its submission, or whose \code{EXECUTED} event is
-dated before its approval, passes once re-hashed
-(\code{valid/record-v5-review-approved-executed.json}): replay compares only
-the first event's time with \code{created_at} and the review's time with its
-event's (\code{decisioncontrol/evidence.py}, lines 159 to 199). And one
-\code{if}/\code{then} rule added to record schema 4 rejects the lead
-example, while every valid v4 vector still validates. \code{/model} is not in the answer v2 list because the verifier
-compares it with the model named in the stored response; when a response
-names no model, the verifier only requires a non-empty string, and every
-answer vector here names one.
-\par}
-
-\section{The Lead Example's Manifest Entry}
-\label{app:manifest}
-
-{\raggedright
-Each conformance tree has a \code{manifest.json} with one entry per vector.
-Table~\ref{tab:manifest} shows the entry for the edited record of the
-introduction. Its verifier prints \code{event history contains a prohibited
-transition} and exits \code{1}. A valid vector also carries a \code{digests}
-list. For the pending decision that the edit starts from,
-\code{valid/record-v4-review-pending.json}, it has two entries: the value at
-\code{/sha256} covers \code{/record}, and the value at
-\code{/record/policy_sha256} covers \code{/record/policy}, each with
-\code{canonicalization} set to \code{rfc8785} and a \code{canonical_file}
-that holds the exact canonical bytes. The other canonical forms are
-\code{python-json-v1}, for older schema versions, and \code{bytes}, for a
-digest of a file.
-\par}
-
-\begin{table}[ht]
-\centering
-\small
-\setlength{\tabcolsep}{1mm}
-\begin{tabular}{@{}lp{5.0cm}@{}}
-  \toprule
-  Member & Value \\
-  \midrule
-  \code{path} &
-  \raggedright
-  \code{tampered/record-v4-execution-without-approval-recomputed.json}
-  \tabularnewline
-  \code{expect} & \code{tampered} \\
-  \code{verify.command} &
-  \raggedright \code{decision-control replay}\newline
-  \code{--record {path}} \tabularnewline
-  \code{verify.exit_code} & \code{1} \\
-  \code{documents} &
-  \raggedright the vector itself, validated against
-  \code{decisioncontrol/schema/record.v4.json}, with \code{schema_valid}
-  true \tabularnewline
-  \code{note} &
-  \raggedright ``Append an EXECUTED event and result to a pending REVIEW
-  decision and recompute the checksum; the transition is prohibited''
-  \tabularnewline
-  \bottomrule
-\end{tabular}
-\caption{The manifest entry of one tampered vector. The record validates
-against its schema and its digest is consistent, so the baseline accepts it;
-the verifier exits \code{1}.}
-\label{tab:manifest}
-\end{table}
-
-\section{The LangGraph Mapping}
-\label{app:langgraph}
-
-The example is not part of the package, which never imports LangGraph: it is
-in \code{ai-workflows/decision-control/examples/langgraph/}. A
-\code{propose} node submits the proposal, which freezes proposal, policy and
-verdict. A \code{review} node calls \code{interrupt()} with the pending
-decision as payload. \code{Command(resume=...)} carries the decision, the
-reviewer and a note to approve or reject, after the store has checked the
-frozen reviewer list and refused the proposer. The end of the review node
-exports the record. Only a \code{REVIEW} verdict interrupts.
-
-Two traps were met. A node re-runs from its first line on resume, so a node
-that submitted and then interrupted would submit twice: submit and interrupt
-are separate nodes. And LangGraph keeps the resume value of a node that
-raised and gives it to the next attempt (observed with langgraph 1.2.16), so
-a refusal is returned as state, not raised. The example has no model call:
-its proposal is a hand-written literal. Thread and checkpoint identifiers go
-into the review note, which replay treats as free text.
-
-Three details of the package that Section~\ref{sec:boundary} leaves out or
-only counts. The registered actions are \code{reassign_ticket} and
-\code{set_ticket_priority}. A built-in verdict and a frozen external verdict
-combine by taking the more restrictive one, in the order \code{DENY},
-\code{ABSTAIN}, \code{REVIEW}, \code{ALLOW}. And the four self-review
-vectors of Section~\ref{sec:boundary} are records v3, v4 and v5 with the
-proposer as reviewer and a v4 record with the proposer as the cancelling
-reviewer; replay rejects all four with exit \code{1}.
-
-\section{Reproduction}
-\label{app:repro}
-
-{\raggedright
-The cross-language check and the evaluation run from a checkout of commit
-\commitid{56cdcd0} on the main branch of the repository (\repourl); the
-schemas and vectors are also served at \siteurl.
-\par}
-
-{\small
-\begin{verbatim}
-cd scripts/conformance && npm ci
-node verify.mjs  # schemas and digests
-V=/tmp/venv; W=../../ai-workflows
-python3 -m venv $V  # Python 3.11+
-$V/bin/pip install $W/experiment-gate \
-  $W/jev-decision $W/decision-control
-npm run evaluate -- --bin $V/bin \
-  --out /tmp/eval-out --latency-runs 0 \
-  --compare-inherit-path
-cd ../.. && make records-chain \
-  DEMO_OUT=/abs/new/dir
-\end{verbatim}
-}
-
-{\raggedright
-The second line runs the Node checker: it validates every declared document
-against its schema, recomputes every digest of the valid vectors, and prints
-\code{conformance OK: 3 manifests, 185 vectors, 319 checks, 0 failures}. The
-evaluation writes \code{results.json} and \code{RESULTS.md}; with latency
-measurement off, as here, its output is deterministic. It runs each edited
-record through the baseline and the verifier. It gives the verifiers a PATH
-of the virtual environment's \code{bin}, \code{/usr/bin} and \code{/bin}, so
-frozen OPA and Cedar decisions are checked digest-only, and
-\code{--compare-inherit-path} repeats the sweep with the caller's PATH; the
-82.4\% figure needs \code{opa} 1.21.2 there. The last command, which runs
-\code{python3} (3.11 or newer) from the source tree, writes and verifies one
-record with each package. It builds a decision-control proposal from a Jev
-answer, puts \code{jev:} followed by that answer's record digest in the
-proposal's model label, and prints that only this recipe, not a verifier,
-checks that link (Section~\ref{sec:limitations}).
-\par}
-
-\section{Where Each Number Comes From}
-\label{app:trace}
-
-{\raggedright
-Paths are relative to the repository root; \code{decisioncontrol/} stands
-for \code{ai-workflows/decision-control/decisioncontrol/}. The results in
-\code{scripts/conformance/results/} (\code{results.json} and
-\code{RESULTS.md}) were generated by \code{scripts/conformance/evaluate.mjs}
-with a clean working tree from the commit that the files name,
-\commitid{56cdcd0f6a7c4e5c0cd09e449e39d9abb4811c76}, on main, with CPython
-3.13.16, Node v26.10.0, \code{opa} 1.21.2 on the caller's PATH and the three
-packages at 0.2.0. The files also record the git tree ids of the three
-packages and the evaluator.
-
-\begin{itemize}
-\item Vector counts: \code{RESULTS.md}, section (a); \code{results.json} at
-  \code{/counts}.
-\item Baseline and verifier outcomes on the 185 vectors: \code{RESULTS.md},
-  section (b); \code{results.json} at \code{/baseline}. That all 28
-  rejections of tampered vectors name a digest is read from the per-vector
-  reasons under \code{/baseline/vectors}.
-\item What the 36 accepted tampered vectors are: the \code{note} of each
-  vector in \code{ai-workflows/*/conformance/manifest.json}.
-\item The sweep, the per-type rows, the undetected fields and the controls:
-  \code{RESULTS.md}, section (c); \code{results.json} at \code{/mutations}.
-  The exit codes are at \code{/mutations/total/resealed/exit_codes},
-  \code{/mutations/total/stale/exit_codes} and under
-  \code{/mutations/by_type}.
-\item The baseline on the edited records: \code{RESULTS.md}, section (c),
-  ``Hash + JSON Schema baseline on the edited records''; \code{results.json}
-  at \code{/mutations/total/resealed/baseline_strict},
-  \code{/mutations/total/stale/baseline_strict} and
-  \code{/mutations/by_type/*/resealed/baseline_strict}, with the split by
-  exit code under \code{exit_codes} there, the 13 edits only the baseline
-  rejects under \code{only_baseline_fields} and
-  \code{only_baseline_reasons}, and the controls at
-  \code{/mutations/controls/baseline_accepted}.
-\item The counts per kind of field: our sums of
-  \code{/mutations/by_type/*/resealed/undetected_field_counts}, grouped as
-  in Appendix~\ref{app:fields}; summed over the decision-control types
-  alone, 261 labels and 307 inputs.
-\item The run with OPA: \code{RESULTS.md}, the paragraph after the
-  per-record-type table of section (c) and the last paragraph before its
-  limits;
-  \code{results.json} at \code{/caller_path}.
-\item Arithmetic of ours on those counts, not fields of the file: the
-  package rows of Table~\ref{tab:sweep}, the 8 extra rejections with OPA
-  (3,474 less 3,466), the 646 passes of the decision-control types, and the
-  share 53.7\% (2,263 of 4,214).
-\item Record sizes: \code{RESULTS.md}, section ``Record sizes''. Lines of
-  Python: \code{wc -l} over the \code{.py} files of \code{jevdecision},
-  \code{decisioncontrol} and \code{expgate}.
-\item The 34 miscounted edits: the message of commit \commitid{e894130}.
-\item Probability 0.95 against a minimum of 0.8 in 25 of the 28 action
-  records: the \code{record-v*.json} files in
-  \code{ai-workflows/decision-control/conformance/valid/}. That the seed is
-  never read: \code{ai-workflows/experiment-gate/expgate/decision.py}, line
-  158, its only use, in a list of known keys.
-\item The schemas' limits: the \code{$comment} of
-  \code{decisioncontrol/schema/record.v4.json}; \code{RESULTS.md}, section
-  (c), ``Limits''.
-\item Eight checks in a fixed order, and the combination of verdicts:
-  \code{decisioncontrol/policy.py}, lines 18 to 57.
-\item Reviewer rules at run time and on replay, the schema 3 condition and
-  the stale-state guard: \code{decisioncontrol/store.py}, lines 254 to 265
-  and 317 to 342; \code{decisioncontrol/evidence.py}, lines 162 to 212.
-  That no verifier takes a minimum schema version: the \code{--help} of
-  \code{decision-control replay}, \code{experiment-gate-verify} and
-  \code{jev-decision-verify}.
-\item That separation of duties compares labels and that a consistent
-  relabelling passes replay:
-  \code{ai-workflows/decision-control/README.md}, sections ``JSON Schemas
-  and conformance vectors'' and ``Evidence and trust boundary''.
-\item Binding of an OPA or Cedar decision, and the early Cedar request:
-  \code{decisioncontrol/adapters/_binding.py}; the message of commit
-  \commitid{f41c67b}. That nothing requires a frozen decision:
-  \code{decisioncontrol/evidence.py}, lines 107 to 113, and
-  \code{external_policy}, which may be null, in
-  \code{decisioncontrol/schema/record.v5.json}. That re-evaluation catches
-  an edited policy only when the outcome changes: the same README, section
-  ``Replay: re-evaluation and digest-only''.
-\item The LangGraph mapping and its two traps:
-  \code{ai-workflows/decision-control/examples/langgraph/README.md}.
-\item That 4 of the 15 valid record v5 vectors freeze an OPA input that
-  repeats the proposal: the \code{record-v5-opa-*.json} files in
-  \code{ai-workflows/decision-control/conformance/valid/}.
-\item The comparison of the model name with the stored response:
-  \code{ai-workflows/jev-decision/jevdecision/verify.py}, lines 121 to 126.
-\item Rule order of the promotion decision:
-  \code{ai-workflows/experiment-gate/expgate/decision.py}, lines 3 to 12 and
-  325 to 337.
-\item Signing: \code{docs/DECISION_RECORDS.md}, section ``Signed records'';
-  \code{SECURITY.md}, which says that every holder of an HMAC key can sign
-  and that the packages never sign with Sigstore. Exit codes, including
-  \code{3} and \code{0} for an ungated evaluation and \code{0} for
-  digest-only replay: \code{docs/DECISION_RECORDS.md}, section ``Exit
-  codes''. Five of seven records failing exact replay (a $z$ of
-  1.9599639845400534 against 1.9599639845400536) and the scope of the
-  $10^{-9}$ rule: \code{.plan/decisions.md}, entries of 2026-10-19.
-\item The duplicate-key vector:
-  \code{ai-workflows/experiment-gate/conformance/invalid/decision-v3-duplicate-key.json}
-  and its manifest note.
-\item Checks that passed on missing input, and exceptions that exited
-  \code{1}: the messages of commits \commitid{e3b5f91} (the probability of
-  1.0; also \code{ai-workflows/jev-decision/README.md}, ``Safety
-  correction''), \commitid{8a64097}, \commitid{5421e64} and
-  \commitid{1626280}, and the three package changelogs.
-\item Release state and the three independent packages: \code{README.md},
-  sections ``Why'' and ``Components''.
-\item What the records do not bind: \code{docs/DECISION_RECORDS.md},
-  ``Compatibility and limits''; \code{docs/REGULATORY_MAPPING.md}, ``What
-  none of the records cover''; \code{.plan/README.md}, ``Model coverage''.
-  The chained example and its printed limit: \code{Makefile}, target
-  \code{records-chain}.
-\end{itemize}
-\par}
 
 \end{document}

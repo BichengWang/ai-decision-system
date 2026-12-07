@@ -107,6 +107,37 @@ Three evidence boundaries matter when interpreting the baseline:
   code can be retried, up to three attempts total. If no attempt yields an exit
   code, the report records an execution error.
 
+### Matched schema 6 follow-up
+
+The [follow-up protocol](rewrite-study/POST_FIX_PROTOCOL.md) fixed the cohort
+before measurement. Use the setup above with a separate checkout at
+`0b7c825a316435f2d7933558c6489b089960e8e7` instead of the pre-fix revision
+and point the venv at that checkout. Then run from `scripts/conformance`:
+
+```sh
+node rewrite-study/compare-schema6.mjs "$study_tmp/main" "$study_tmp/venv/bin" > "$study_tmp/schema6.json"
+cmp "$study_tmp/schema6.json" rewrite-study/schema6-results.json
+```
+
+The command prints per-case hashes and outcomes and leaves the frozen baseline
+untouched. Exit 1 flags a control, parity, or execution failure; exit 2 indicates
+that the comparison could not run. [`schema6-results.json`](rewrite-study/schema6-results.json)
+is the committed run, made with Node v26.10.0 and Python 3.13.16; a byte
+comparison needs the same versions.
+
+| Matched case | Pairs | Schema 5 replay rejects | Schema 6 hash + schema rejects | Schema 6 replay rejects |
+| --- | ---: | ---: | ---: | ---: |
+| Backward approval time | 4 | 0 | 0 | 4 |
+| Copied approval, donor's review binding kept | 4 | 0 | 4 | 4 |
+| Omitted execution | 4 | 0 | 0 | 0 |
+| Changed review note | 4 | 0 | 0 | 0 |
+| Valid original or equivalent re-export | 8 | 0 | 0 | 0 |
+
+All 44 archived generated Decision Control cases keep their pre-fix exit codes,
+including the four version downgrades, which still pass. The copied approvals
+keep their donor's review binding; a writer who also recomputes that binding is
+not tested, and neither is a minimum schema version.
+
 ## Manifest rules
 
 The format is specified in [DECISION_RECORDS](../../docs/DECISION_RECORDS.md#conformance-vectors).
