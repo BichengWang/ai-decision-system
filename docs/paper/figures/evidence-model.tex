@@ -1,0 +1,98 @@
+% Figure 1 of ../paper.tex: what each check reads, the evidence it compares
+% with, and the cohorts that run it. Build it from docs/paper, then copy the
+% PDF next to this file (see ../README.md):
+%   tectonic --outdir build figures/evidence-model.tex
+%   cp build/evidence-model.pdf figures/
+% Keep this file ASCII only. Grayscale only, drawn at its printed size.
+\documentclass[border=0.5pt]{standalone}
+\usepackage[T1]{fontenc}
+\ifdefined\XeTeXversion \PassOptionsToPackage{nofontspec}{newtxtext} \fi
+\usepackage{newtxtext}
+\usepackage{helvet}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+
+% A cohort tag, and gray explanatory text (contrast above 7:1 on white).
+\newcommand{\tg}[1]{{\setlength{\fboxsep}{1.1pt}\colorbox{black!13}{\sffamily\bfseries\scriptsize\strut #1}}}
+\newcommand{\gl}[1]{\textcolor{black!72}{#1}}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  >={Stealth[length=4.2pt,width=3.4pt]},
+  every node/.style={inner sep=0pt},
+  box/.style={draw=black!85, line width=0.5pt, rounded corners=1.5pt, fill=white,
+    minimum width=5.2cm, minimum height=0.82cm},
+  store/.style={box, minimum width=4.6cm},
+  frame/.style={draw=black!45, line width=0.5pt, rounded corners=3pt},
+  arrow/.style={->, line width=0.6pt, draw=black!85},
+  title/.style={anchor=west, font=\footnotesize\bfseries},
+  line2/.style={anchor=west},
+]
+% A check box: name, centre, title, tags, predicate.
+\newcommand{\chk}[5]{%
+  \node[box] (#1) at #2 {};
+  \node[title] at ($(#1.west)+(0.15,0.19)$) {#3};
+  \node[anchor=east] at ($(#1.east)+(-0.12,0.19)$) {#4};
+  \node[line2] at ($(#1.west)+(0.15,-0.19)$) {#5};}
+% An evidence store: name, centre, title, gloss.
+\newcommand{\evidence}[4]{%
+  \node[store] (#1) at #2 {};
+  \node[title] at ($(#1.west)+(0.15,0.19)$) {#3};
+  \node[line2] at ($(#1.west)+(0.15,-0.19)$) {\gl{#4}};}
+
+% Evidence held apart from the writer.
+\fill[black!7, rounded corners=3pt] (12.3,0) rectangle (17.3,-3.2);
+\node[title] at (12.45,-0.2) {Held apart from the writer};
+
+% Legend: the cohorts that run each check.
+\node[anchor=west] at (12.45,1.18) {\tg{E1}\enspace single-field edits};
+\node[anchor=west] at (12.45,0.84) {\tg{E2}\enspace generated rewrites};
+\node[anchor=west] at (12.45,0.50) {\tg{E3}\enspace matched schema 5 and 6 cases};
+
+% The writer's side and the record.
+\draw[dashed, line width=0.6pt, draw=black!75, rounded corners=3pt] (-0.12,1.36) rectangle (11.62,0.3);
+\node[anchor=west, fill=white, inner xsep=2pt, inner ysep=1pt] at (0.15,1.36)
+  {\textbf{Writer's side:} may edit any field of $R$ and recompute its digests $d$};
+\draw[line width=0.5pt, draw=black!85, fill=black!7, rounded corners=1.5pt] (0.1,1.1) rectangle (11.4,0.54);
+\node[title] at (0.28,0.82) {Record $R$};
+\foreach \x in {1.9,3.78,5.66,7.54,9.42} \draw[black!40, line width=0.4pt] (\x,0.98) -- (\x,0.66);
+\node at (2.84,0.82) {inputs $x$};
+\node at (4.72,0.82) {rule $\theta$};
+\node at (6.60,0.82) {verdict $\hat{y}$};
+\node at (8.48,0.82) {events $e$};
+\node at (10.36,0.82) {digests $d$};
+
+% Check groups.
+\draw[frame] (0,0) rectangle (5.5,-3.2);
+\draw[frame] (6,0) rectangle (11.5,-3.2);
+\node[title] at (0.15,-0.2) {Record-local checks};
+\node[title] at (6.15,-0.2) {Reference checks};
+\draw[arrow] (2.75,0.54) -- (2.75,0.02);
+\node[anchor=west] at (2.9,0.15) {\gl{read only $R$}};
+\draw[arrow] (8.75,0.54) -- (8.75,0.02);
+\node[anchor=west] at (8.9,0.15) {\gl{read $R$}};
+
+\chk{hash}{(2.75,-0.82)}{Hash/schema}{\tg{E1}\,\tg{E2}\,\tg{E3}}
+  {$R \models \mathcal{S}$,\enspace $d = H(x,\theta,\hat{y},e)$}
+\chk{strong}{(2.75,-1.77)}{Stronger schema}{\tg{E2}}
+  {$R \models \mathcal{S}^{+}$\enspace\gl{(fixed overlays)}}
+\chk{replay}{(2.75,-2.72)}{Replay}{\tg{E1}\,\tg{E2}\,\tg{E3}}
+  {$\hat{y} = f_{\theta}(x)$,\enspace $\phi(R)$\enspace\gl{(full verifier)}}
+
+\chk{receipt}{(8.75,-0.82)}{Metadata receipt}{\tg{E2}}
+  {$\pi(R) = \pi(\rho)$\enspace\gl{(designated fields)}}
+\chk{hmac}{(8.75,-1.77)}{Detached HMAC}{\tg{E2}}
+  {$\mathrm{MAC}_{K}(R) = \sigma$\enspace\gl{(exact bytes)}}
+\chk{witness}{(8.75,-2.72)}{Witness}{\tg{E2}}
+  {$e_{\le t} = W_{\le t}$\enspace\gl{(ordered events)}}
+
+\evidence{rho}{(14.8,-0.82)}{Reference record $\rho$}{identifiers, versions, disposition}
+\evidence{key}{(14.8,-1.77)}{Producer key $K$}{writer holds it in key-holder cases}
+\evidence{log}{(14.8,-2.72)}{Witness log $W$}{designated events; action histories only}
+\draw[arrow] (rho.west) -- (receipt.east);
+\draw[arrow] (key.west) -- (hmac.east);
+\draw[arrow] (log.west) -- (witness.east);
+\end{tikzpicture}
+\end{document}

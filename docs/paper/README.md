@@ -39,6 +39,8 @@ A seven-case release-review example ([#339](https://github.com/BichengWang/ai-de
 | `paper.tex` | Source. Uses the AAAI-27 Author Kit when its two files are present, otherwise a plain two-column article with the same page geometry. |
 | `paper-anonymous.tex` | Wrapper that builds the anonymized version from `paper.tex`. |
 | `references.bib` | Entries checked against their source pages on 2026-11-21, 2026-11-22 and 2026-11-29 for this draft and its earlier revisions. The four-page draft cites five of them. |
+| `figures/evidence-model.tex` | Source of Figure 1, a TikZ drawing built on its own, because the AAAI kit wants figures included as graphics files. |
+| `figures/evidence-model.pdf` | Figure 1 as `paper.tex` includes it, unscaled. Rebuild it after any change to its source. |
 | `paper.pdf` | Named build made with the kit and tectonic 0.17.0. Rebuild it after any change to the source. |
 
 ## Build
@@ -48,12 +50,14 @@ The kit files are not redistributed here. Download the AAAI-27 Author Kit from <
 ```sh
 cd docs/paper
 mkdir -p build
+tectonic --outdir build figures/evidence-model.tex   # only after editing Figure 1
+cp build/evidence-model.pdf figures/
 tectonic --outdir build paper.tex              # build/paper.pdf
 tectonic --outdir build paper-anonymous.tex    # build/paper-anonymous.pdf
 cp build/paper.pdf paper.pdf
 ```
 
-With pdfLaTeX, for example on Overleaf, upload the three source files and the two kit files, then:
+With pdfLaTeX, for example on Overleaf, upload the three source files, `figures/evidence-model.pdf` and the two kit files, then:
 
 ```sh
 pdflatex paper && bibtex paper && pdflatex paper && pdflatex paper
@@ -64,6 +68,7 @@ For the anonymous PDF run the same four commands on `paper-anonymous`; on Overle
 - Only tectonic builds were made. No pdfLaTeX build has been checked, and package versions differ, so re-check the page count on the PDF you submit.
 - With the kit, the named and the anonymous builds are each four US Letter pages, references included, with no appendix.
 - The fallback layout without the kit files is only an approximation; check the page limit on a build with the kit.
+- Figure 1 is grayscale and drawn at its printed size, 6.9 by 2.1 inches, with 7 and 8 point text. Edit it at that size; do not scale it in `paper.tex`.
 - Keep the sources ASCII. With the kit's Type 1 fonts under tectonic, a typed dash or curly quote is dropped without an error.
 - `paper.tex` contains three guarded shims for tectonic and a fallback preamble. pdfLaTeX skips the shims. Remove both blocks if a venue wants the kit preamble untouched.
 - `\nocopyright` removes the AAAI copyright line in the named build, as AAAI asks for workshop papers. Delete that line for an AAAI Press publication.
@@ -80,13 +85,13 @@ The bridge meets in Montréal on February 16–17, 2027. An author or colleague 
 
 ## Where the numbers come from
 
-[`scripts/paper_numbers.py`](../../scripts/paper_numbers.py) checks every table cell, and the counts the text quotes, against these files, and runs the release-review example itself.
+[`scripts/paper_numbers.py`](../../scripts/paper_numbers.py) checks every table cell, and the counts the text quotes, against these files, and runs the release-review example itself. Figure 1 contains no counts; Section 2 defines the measures (Eqs. 1 to 3) that the text and table captions use.
 
 | Paper | Numbers | Source |
 | --- | --- | --- |
 | E1, Table 1 | Stale and resealed edits; the 2,375 verifier-only rejections split into 2,263 mismatches and 112 input rejections; 3,474 with OPA available | [`scripts/conformance/results/results.json`](../../scripts/conformance/results/results.json): `.mutations.total.<mode>.baseline_strict` and `.caller_path.total`; also [RESULTS.md](../../scripts/conformance/results/RESULTS.md) |
-| E2, Table 2 | Rejections per check and rewrite class, with each check's applicable denominator | Rows whose `corpus` is `generated` in [`cases.jsonl`](../../scripts/conformance/rewrite-study/results/cases.jsonl); definitions in the [protocol](../../scripts/conformance/rewrite-study/PROTOCOL.md) |
-| E3, Table 3 | Matched schema 5 and schema 6 outcomes and the 44 archived exits | `pairs` and `archive` in [`schema6-results.json`](../../scripts/conformance/rewrite-study/schema6-results.json); definitions in the [follow-up protocol](../../scripts/conformance/rewrite-study/POST_FIX_PROTOCOL.md) |
+| E2, Table 2 | Rejections per check and rewrite class, with each check's applicable denominator; replay's gain of 40 over the stronger schema (converse 0) and the 8 cases that pass every check | Rows whose `corpus` is `generated` in [`cases.jsonl`](../../scripts/conformance/rewrite-study/results/cases.jsonl); definitions in the [protocol](../../scripts/conformance/rewrite-study/PROTOCOL.md) |
+| E3, Table 3 | Matched schema 5 and schema 6 outcomes, the gains of schema 6 replay over schema 5 replay (8) and over the strict schema 6 check (4, converse 0), and the 44 archived exits | `pairs` and `archive` in [`schema6-results.json`](../../scripts/conformance/rewrite-study/schema6-results.json); definitions in the [follow-up protocol](../../scripts/conformance/rewrite-study/POST_FIX_PROTOCOL.md) |
 | Section 1 | The seven release-review cases | [`benchmark.py`](../../ai-workflows/experiment-gate/benchmarks/release-review/benchmark.py), unchanged since `329a5d2` |
 
 All three measurements were rerun on 2026-12-07 with Node v26.10.0 and Python 3.13.16. The E1 evaluator at `56cdcd0` reproduced `results.json` except its `caller_path` section, the separate run with OPA on the caller's PATH, which was not repeated. The E2 runner at `c3d25d7`, against verifiers at `2a59c6d`, reproduced all 361 rows of `cases.jsonl` byte for byte; its summary differed only in the recorded Node and Python versions. E3 reproduced `schema6-results.json` byte for byte. The [conformance README](../../scripts/conformance/README.md#matched-schema-6-follow-up) gives the commands.

@@ -34,6 +34,12 @@ E3_ROWS = {
     "approval-chronology": "Backward approval time", "approval-transfer": "Copied original binding",
     "execution-omitted": "Omitted execution", "review-note": "Changed review note",
 }
+# Rejection by each E3 check (Table 3 columns): schema 5 replay, strict schema 6, schema 6 replay.
+E3_CHECKS = {
+    "r5": lambda row: row["v5_replay_exit"] != 0,
+    "h6": lambda row: bool(row["v6_hash_schema_reasons"]),
+    "r6": lambda row: row["v6_replay_exit"] != 0,
+}
 
 
 def require(condition, message):
@@ -122,9 +128,7 @@ def check_rewrites(table):
 
 
 def pair_cells(rows):
-    return [len(rows), count(rows, lambda row: row["v5_replay_exit"] != 0),
-            count(rows, lambda row: bool(row["v6_hash_schema_reasons"])),
-            count(rows, lambda row: row["v6_replay_exit"] != 0)]
+    return [len(rows), *(count(rows, E3_CHECKS[check]) for check in ("r5", "h6", "r6"))]
 
 
 def check_schema6(table):
@@ -140,6 +144,10 @@ def check_schema6(table):
     expected["Valid or equivalent copy"] = pair_cells([row for row in pairs if row["truth"] == "valid"])
     require(sum(cells[0] for cells in expected.values()) == len(pairs), "an E3 pair has no table row")
     compare("E3 (Table 3)", table, expected)
+    adverse = [row for row in pairs if row["truth"] == "adverse"]
+    gains = {f"{k}|{b}": count(adverse, lambda row, k=k, b=b: E3_CHECKS[k](row) and not E3_CHECKS[b](row))
+             for k, b in (("r6", "r5"), ("r6", "h6"), ("h6", "r6"))}
+    require(gains == {"r6|r5": 8, "r6|h6": 4, "h6|r6": 0}, f"E3 gains differ from the text: {gains}")
 
 
 def check_release():
