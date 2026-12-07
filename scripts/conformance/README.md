@@ -63,7 +63,8 @@ evaluator, which stay the same after a squash merge. The committed run is from
 PATH. The workshop paper's E1 numbers come from it. Later commits add vectors,
 such as the record schema 6 ones, so a sweep there gives other counts, and
 regenerating `results/` would change those numbers. To reproduce the committed
-run, with those versions first on PATH:
+run, run these commands from `scripts/conformance`, with those versions first on
+PATH:
 
 ```sh
 e1_tmp=$(mktemp -d)
@@ -90,11 +91,13 @@ Unreadable, absent or conflicting version claims are recorded as `null`. The sou
 fixture identifies the seed bytes for generated and development cases, including downgrades.
 
 Run from `scripts/conformance` after `npm ci`. Use Node 20+ and Python 3.11+.
-These packages have no runtime dependencies outside the standard library. For the
-committed results, use Node 25.6.1 and Python 3.13.9, and run this directory from
-a checkout at `c3d25d7`. `results.json` records the SHA-256 of each runner file,
-and the schema 6 change (#336) edited `checks/evaluate.mjs`, so a runner from a
-later commit reproduces `cases.jsonl` and `RESULTS.md` but changes that one hash.
+These packages have no runtime dependencies outside the standard library. The
+committed results were made with Node 25.6.1 and Python 3.13.9, and a byte
+comparison needs those versions. `results.json` also records the SHA-256 of each
+runner file, and the schema 6 change (#336) edited `checks/evaluate.mjs`. Run from
+a checkout at `c3d25d7`, the commands below reproduce every byte. Run from a later
+commit such as `bd9ee2b`, they reproduce `cases.jsonl` and `RESULTS.md`, and
+`diff -r` reports only that one hash in `results.json`.
 
 ```sh
 study_tmp=$(mktemp -d)
