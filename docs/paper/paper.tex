@@ -232,7 +232,7 @@ The corpus consists of 185 project-authored conformance vectors: 56 valid, 64 ta
 The committed schemas constrain types, ranges and representation but do not generally derive verdicts or check event order. An edited version field is still checked by the baseline against the vector's declared schema, while the package verifier reads the version the edited record claims; we report the resulting disagreements rather than count them as verifier coverage.
 
 \paragraph{Result.}
-In Table~\ref{tab:leaf}, 2,263 of 2,375 verifier-only resealed rejections are consistency mismatches and 112 are input rejections; there are no execution errors. A consistency mismatch includes cross-field comparison, not only verdict recomputation. The baseline alone rejects 13 version relabels; both checks accept 735 edits, including some changes that do not affect derived values. The verifier alone rejects 464 of the 1,212 resealed edits to action records (38\%), against 1,911 of the 3,002 edits to the other record types (64\%). In a separate, unpooled run with OPA available, the verifier rejects 3,474 resealed edits instead of 3,466.
+In Table~\ref{tab:leaf}, 2,263 of 2,375 verifier-only resealed rejections are consistency mismatches and 112 are input rejections; there are no execution errors. A consistency mismatch includes cross-field comparison, not only verdict recomputation. The baseline alone rejects 13 version relabels; both checks accept 735 edits, including some changes that do not affect derived values. The verifier alone rejects 464 of the 1,212 resealed edits to action records, against 1,911 of the 3,002 edits to the other record types. In a separate, unpooled run with OPA available, the verifier rejects 3,474 resealed edits instead of 3,466.
 
 \section{E2: Rewrites Under Different Trust Assumptions}
 \label{sec:rewrite}
@@ -267,7 +267,7 @@ The frozen pre-fix protocol defines 40 valid and 128 adverse generated cases. Fo
 Replay rejects all 44 cases rejected by the stronger schema and 40 additional ones: $\Delta_A(\text{replay} \mid \mathcal{S}^{+}) = 40$, with converse 0. All applicable checks accept the valid controls, and no execution error occurs. The signature's 108 rejections reflect its trusted-key assumption; replay still rejects 12 of the 20 altered records carrying freshly valid signatures in the key-holder condition. The converse matters as much: replay accepts all four approval transfers, all four consistent omissions and all eight downgrades in this pre-fix comparison. The receipt detects these cases with its designated projection, and the witness detects transferred approvals and omissions among the histories it covers. Eight adverse cases pass every applicable check, $|M| = 8$ (Eq.~\ref{eq:residual}); all are in the key-holder condition.
 
 \paragraph{Where replay adds.}
-Replay's gain depends on what a record stores. On the 36 adverse action histories, replay rejects 8, the same stale digests and duplicate keys that the strict hash/schema check rejects; on the other four families it rejects 76 of 92, including all 40 cases that the stronger schema accepts. A transferred approval or an omitted execution leaves a history internally consistent, so only evidence held apart can contradict it. E1 shows the same pattern on its own edits. A single score over all families would hide this difference.
+Replay's gain depends on what a record stores. On the 36 adverse action histories, replay rejects 8, the same stale digests and duplicate keys that the strict hash/schema check rejects; on the other four families it rejects 76 of 92, which include all 40 of its rejections beyond the stronger schema. A transferred approval or an omitted execution leaves a history internally consistent, so only evidence held apart can contradict it. E1 shows the same pattern on its own edits. A single score over all families would hide this difference.
 
 \section{E3: Matched Check of a Schema Update}
 \label{sec:schema}
@@ -293,7 +293,7 @@ The inputs are the right readout & Reference record~$\rho$ & Designated fields o
 The bytes are those the producer signed & Detached HMAC & A key holder re-signs \\
 The approval history is complete & Witness log $W$ & Action histories only \\
 Events are in order; the review targets this decision & Schema 6 replay (E3) & Recomputed bindings untested \\
-The schema version is current & A version floor, not built & Downgrades pass local checks \\
+The schema version is current & Metadata receipt & No local version floor \\
 \bottomrule
 \end{tabular}
 \caption{An evidence audit: each claim a go/no-go decision relies on, what supports it here, and the gap that remains.}
@@ -307,7 +307,7 @@ Signed and replayable agent records are not new. Janus re-derives recorded gate 
 \emph{Construct:} adverse is defined against designated claims at a fixed cutoff; a rejection is a check's exit, not a judgment of harm, and the counts are neither detection rates nor measures of how often a decision changes. \emph{Internal:} the comparators are ours, so we compare check designs rather than the cited implementations, and stronger or differently engineered checks can change the margins; E3's cases motivated schema 6, so E3 is not a holdout. \emph{External:} all three cohorts are project-authored and synthetic; the edits are enumerated, sometimes dependent within a source record, and model no attack distribution. External-policy replay, hardware identities and genuinely separate producers were not validated, the trusted reference in E2 is simulated, and agreement with the simulated platform in the release example is not proof of truth. The evidence supports a controlled analysis of the tested workflows, not extrapolation to production or rankings of agent systems; an archival version needs independently authored cases with auditable ground truth, more than one producer, and outside reproduction.
 
 \section{Artifacts and Reproduction}
-The paper's README in the repository (\repourl) maps each number to its source file and revision, and \code{scripts/paper_numbers.py} checks every table cell against the committed results. The release example is pinned at \commitid{329a5d2}. The E1 rerun matched the frozen default-path results; its separate OPA sensitivity result is from the archive. E2 reproduced 361 rows byte for byte (185 conformance, 168 generated, eight development controls) on newer runtimes, and E3 reproduced its entire output byte for byte.
+The paper's README in the repository (\repourl) maps each number to its source file and revision, and \code{scripts/paper_numbers.py} checks the counts in the tables and text against the committed results. The release example is pinned at \commitid{329a5d2}. The E1 rerun matched the frozen default-path results; its separate OPA sensitivity result is from the archive. E2 reproduced 361 rows byte for byte (185 conformance, 168 generated, eight development controls) on newer runtimes, and E3 reproduced its entire output byte for byte.
 
 \ifdefined\paperstatements \paperstatements \fi
 
