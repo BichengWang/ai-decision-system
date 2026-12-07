@@ -107,6 +107,21 @@ Three evidence boundaries matter when interpreting the baseline:
   code can be retried, up to three attempts total. If no attempt yields an exit
   code, the report records an execution error.
 
+### Matched schema 6 follow-up
+
+The [follow-up protocol](rewrite-study/POST_FIX_PROTOCOL.md) pins the cohort
+before measurement. Use the setup above with a separate checkout at
+`0b7c825a316435f2d7933558c6489b089960e8e7` instead of the pre-fix revision
+and point the venv at that checkout. Then run from `scripts/conformance`:
+
+```sh
+node rewrite-study/compare-schema6.mjs "$study_tmp/main" "$study_tmp/venv/bin" > "$study_tmp/schema6.json"
+```
+
+The command writes per-case hashes and outcomes without overwriting the frozen
+baseline. Exit 1 flags a control, parity, or execution failure; exit 2 indicates
+that the comparison could not run.
+
 ## Manifest rules
 
 The format is specified in [DECISION_RECORDS](../../docs/DECISION_RECORDS.md#conformance-vectors).
