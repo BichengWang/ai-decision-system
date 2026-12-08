@@ -272,7 +272,7 @@ Replay's gain depends on what a record stores. On the 36 adverse action historie
 \section{E3: Matched Check of a Schema Update}
 \label{sec:schema}
 \paragraph{Design.}
-The original study exposed missing chronology and review-target checks in action records. A later schema checks event-time order and binds the review to the decision and frozen inputs. A separate protocol selects six scenario variants per fixed index before measuring. Each schema 6 counterpart retains the donor's review binding and refreshes only the envelope digest. This is not a test of a fully recomputed binding. We compare schema 5 replay $r_5$ with the strict schema 6 hash and JSON Schema check $h_6$, which includes the embedded review-target digest, and with schema 6 replay $r_6$; $h_6$ and $r_6$ see identical bytes. We also rerun the 44 frozen generated action cases on their unchanged bytes and compare exits with the earlier run.
+The original study exposed missing chronology and review-target checks in action records. A later schema checks event-time order and binds the review to the decision and frozen inputs. A separate protocol selects six scenario variants per fixed index before measuring. Each schema 6 counterpart relabels the record as schema 6, adds its valid original's review binding and recomputes the envelope digest. This is not a test of a fully recomputed binding. We compare schema 5 replay $r_5$ with the strict schema 6 hash and JSON Schema check $h_6$, which includes the embedded review-target digest, and with schema 6 replay $r_6$; $h_6$ and $r_6$ see identical bytes. We also rerun the 44 frozen generated action cases on their unchanged bytes and compare exits with the earlier run.
 
 \paragraph{Result.}
 Counting matched scenarios, schema 6 replay rejects eight of the 16 adverse cases and schema 5 replay none: $\Delta(r_6 \mid r_5) = 8$. Only the four backward approval times are additional to the updated hash comparator, $\Delta(r_6 \mid h_6) = 4$ with converse 0. The four copied approvals fail both $h_6$ and $r_6$ because the carried binding no longer agrees with the candidate decision. No check rejects the four omitted executions, the four changed review notes or the eight valid controls. All 44 archived cases keep their previous outcomes; the four archived downgrades still pass, so this is not a measurement of a version-floor policy.
@@ -312,7 +312,7 @@ The paper's README in the repository (\repourl) maps each number to its source f
 \ifdefined\paperstatements \paperstatements \fi
 
 \paragraph{AI use.}
-A generative language model assisted with drafting, editing and reviewing this manuscript and with parts of the repository's code. No model or agent ran in the experiments: every count comes from deterministic verifiers and scripts run on the synthetic records in the repository.
+A generative language model assisted with editing and reviewing author-written text and with parts of the repository's code. No model or agent ran in the experiments: every count comes from deterministic verifiers and scripts run on the synthetic records in the repository.
 
 \bibliography{references}
 
