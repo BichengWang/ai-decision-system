@@ -113,4 +113,5 @@ pyasn1>=0.6.5
 pygments>=2.20.0
 python-dotenv>=1.2.2
 requests>=2.33.0
+soupsieve>=4.0
 wheel>=0.46.2

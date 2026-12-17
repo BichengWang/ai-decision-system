@@ -20,7 +20,7 @@ Start with `src/agents/` and `src/rl-system/` for decision flows; use `src/ml/` 
 
 The recommended running env is conda env to avoid some windows crash or compile issue. UV (`uv sync`) is the faster path once Python is available.
 
-Python **3.11+** (`pyproject.toml`; 3.10 was dropped so the lockfile can resolve patched `keras` releases). The Conda / M1 notes below describe Python 3.9 and predate this floor.
+Python **3.11.5+** (`pyproject.toml`; 3.10 was dropped so the lockfile can resolve patched `keras` releases, and 3.11.0–3.11.4 so it can resolve patched `soupsieve` 4). The Conda / M1 notes below describe Python 3.9 and predate this floor.
 
 ## Directory Structure
 
@@ -67,7 +67,7 @@ make test
 ```
 
 `make test` lints and runs the tests that need no credentials, network, browser or GPU:
-`tests/` and `src/lc/`. Use Python 3.11: the pinned pandas 1.5.3 has no wheels for 3.12+.
+`tests/` and `src/lc/`. Use Python 3.11 (3.11.5 or later): the pinned pandas 1.5.3 has no wheels for 3.12+.
 `FILE_NAME=<file> make test` runs one file under `tests/`. CI runs the same command
 (workflow `Research baseline`) on pull requests that touch `src/`, `tests/` or the
 dependency files.
@@ -97,7 +97,7 @@ make compile                              # requirements.txt (CI constraints) fr
 uv lock                                   # uv.lock from pyproject.toml
 ```
 
-`requirements.txt` is compiled for Linux and Python 3.11 with `uv pip compile`, so it works from a Mac too.
+`requirements.txt` is compiled for Linux and Python 3.11.5 with `uv pip compile`, so it works from a Mac too.
 Security floors for transitive packages live in `requirements.in` and `[tool.uv] constraint-dependencies`
 in `pyproject.toml`; raise them when a new advisory lands.
 
