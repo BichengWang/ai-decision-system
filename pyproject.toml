@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 name = "py-notebook"
 version = "0.1.0"
 description = "A Python notebook"
-requires-python = ">=3.11"
+requires-python = ">=3.11.5"
 dependencies = [
     # Core dependencies
     "memory-profiler",
@@ -116,7 +116,7 @@ constraint-dependencies = [
     "pytorch-lightning>2.6.0",
     "requests>=2.33.0",
     "setuptools>=83.0.0",
-    "soupsieve>=2.9.0",
+    "soupsieve>=4.0",
     "streamlit>=1.54.0",
     "tornado>=6.5.9",
     "urllib3>=2.8.0",
