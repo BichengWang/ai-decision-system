@@ -2,7 +2,20 @@
 
 **Is the Record Evidence? What Replay Adds to Go/No-Go Record Checks**
 
-A four-page short paper, references included, for the [Bench2Evidence](https://bench-to-evidence.github.io/) bridge at AAAI-27. Drafted on 2026-11-21 for plan item P-037 and revised on 2026-11-22, 2026-11-29 and 2026-12-07 ([decisions](../../.plan/decisions.md)). It has not been peer reviewed. The owner submits it; until this page records a submission, it has not been submitted anywhere.
+A four-page short paper, references included, for the [Bench2Evidence](https://bench-to-evidence.github.io/) bridge at AAAI-27. Drafted on 2026-11-21 for plan item P-037 and revised on 2026-11-22, 2026-11-29 and 2026-12-07 ([decisions](../../.plan/decisions.md)). It was submitted on 2026-12-08 and not accepted; see [Outcome](#outcome).
+
+## Outcome
+
+Bench2Evidence did not accept the paper (decision 2026-12-14). The reviews found it relevant and raised four gaps, paraphrased here:
+
+- Every case is synthetic and written by this project.
+- The stronger schema may be too weak a comparator, so replay's gain may come from its extra checks rather than from recomputation.
+- The schema 6 cases are the ones that motivated schema 6.
+- The work compares known mechanisms rather than adding a technique.
+
+The four-page paper stays here as the record of what was submitted, and the submission sections below describe that submission. The [plan](../../.plan/README.md#next-steps-2026-12-16) says how the proposed next paper handles each gap.
+
+## What the paper covers
 
 The paper does not present the record format as new: signed, offline-verifiable receipts for agent decisions already exist, and some of their verifiers re-apply rules. It asks what replay checks beyond hash and schema checks, which rewrites need evidence held outside the record, and which gaps one schema change closes. Each question has its own synthetic cohort, and the cohorts are not pooled:
 
@@ -14,7 +27,7 @@ The paper does not present the record format as new: signed, offline-verifiable 
 
 A seven-case release-review example ([#339](https://github.com/BichengWang/ai-decision-system/pull/339)) opens the paper: every report replays, yet five lack the evidence a release decision needs. The Method section defines the checks, a threat model graded by what a rewriter can recompute, and the measures; the evidence-audit section turns the results into an evidence-audit table of which go/no-go claim each check supports and the gap that remains.
 
-## Before submitting (owner)
+## Submission checklist for Bench2Evidence (owner)
 
 - **Author block or anonymous build.** The named build lists both authors and no affiliation. Add each author's affiliation, address and email in `\paperaffiliation` near the top of `paper.tex`, or upload the anonymous build, which withholds the names, the repository URL and the commit ids. Package names and file paths still identify the repository.
 - **Venue statements.** AAAI's publications policy says the use of an AI system in developing a publication "is only allowed if its role is properly documented in the manuscript". `paper.tex` ends with an "AI use" paragraph; check that it still describes how AI was used. For any other statement, build the PDF you upload from an untracked wrapper that defines `\paperstatements` (paragraphs printed before the references) and then reads `paper.tex`, as `paper-anonymous.tex` does with `\paperanonymous`, and check that PDF's page count.
