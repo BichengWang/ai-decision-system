@@ -11,12 +11,14 @@ absl-py==2.2.2
     #   tensorflow-recommenders
 accelerate==1.15.0
     # via
+    #   -c (workspace)
     #   -r requirements.in
     #   airllm
 aiohappyeyeballs==2.6.1
     # via aiohttp
 aiohttp==3.14.5
     # via
+    #   -c (workspace)
     #   -r requirements.in
     #   bilibili-api
     #   fsspec
@@ -32,7 +34,9 @@ annotated-types==0.7.0
     # via pydantic
 anyio==4.14.2
     # via
+    #   -c (workspace)
     #   httpx
+    #   httpx2
     #   jupyter-server
     #   openai
     #   starlette
@@ -72,6 +76,7 @@ bilibili-api==4.1.0
     # via -r requirements.in
 bleach==6.4.0
     # via
+    #   -c (workspace)
     #   -r requirements.in
     #   nbconvert
 blinker==1.9.0
@@ -80,6 +85,7 @@ cachetools==5.5.2
     # via google-auth
 certifi==2026.10.23
     # via
+    #   -c (workspace)
     #   -r requirements.in
     #   httpcore
     #   httpx
@@ -167,6 +173,7 @@ fbgemm-gpu==1.9.0
     # via torchrec
 filelock==4.3.0
     # via
+    #   -c (workspace)
     #   datasets
     #   gdown
     #   huggingface-hub
@@ -188,6 +195,7 @@ flatbuffers==25.12.19
     # via tensorflow
 fonttools==4.67.0
     # via
+    #   -c (workspace)
     #   -r requirements.in
     #   matplotlib
 fqdn==1.5.1
@@ -200,6 +208,7 @@ frozenlist==1.5.0
     #   aiosignal
 fsspec==2026.6.0
     # via
+    #   -c (workspace)
     #   datasets
     #   etils
     #   huggingface-hub
@@ -243,39 +252,47 @@ h11==0.16.0
     # via
     #   -r requirements.in
     #   httpcore
+    #   httpcore2
     #   uvicorn
 h5py==3.13.0
     # via
     #   -r requirements.in
     #   keras
     #   tensorflow
-hf-xet==1.6.0
+hf-xet==1.8.2
     # via huggingface-hub
 httpcore==1.0.9
     # via httpx
+httpcore2==2.18.1
+    # via httpx2
 httplib2==0.32.1
     # via
+    #   -c (workspace)
     #   -r requirements.in
     #   google-api-python-client
     #   google-auth-httplib2
 httpx==0.28.1
     # via
-    #   huggingface-hub
     #   jupyterlab
     #   openai
-huggingface-hub==1.33.0
+httpx2==2.18.1
+    # via huggingface-hub
+huggingface-hub==2.8.0
     # via
     #   -r requirements.in
     #   accelerate
     #   airllm
     #   datasets
+    #   kernels
     #   tokenizers
     #   transformers
 idna==3.20
     # via
+    #   -c (workspace)
     #   -r requirements.in
     #   anyio
     #   httpx
+    #   httpx2
     #   jsonschema
     #   requests
     #   yarl
@@ -362,6 +379,7 @@ jupyter-lsp==2.2.5
     # via jupyterlab
 jupyter-server==2.21.1
     # via
+    #   -c (workspace)
     #   -r requirements.in
     #   jupyter-lsp
     #   jupyterlab
@@ -372,6 +390,7 @@ jupyter-server-terminals==0.5.3
     # via jupyter-server
 jupyterlab==4.6.4
     # via
+    #   -c (workspace)
     #   jupyter
     #   notebook
 jupyterlab-pygments==0.3.0
@@ -384,10 +403,13 @@ jupyterlab-widgets==3.0.13
     # via ipywidgets
 keras==3.15.1
     # via
+    #   -c (workspace)
     #   -r requirements.in
     #   deepface
     #   mtcnn
     #   tensorflow
+kernels==0.19.3
+    # via transformers
 kiwisolver==1.4.7
     # via matplotlib
 libclang==18.1.1
@@ -427,6 +449,7 @@ mergedeep==1.3.4
     #   mkdocs-get-deps
 mistune==3.4.0
     # via
+    #   -c (workspace)
     #   -r requirements.in
     #   nbconvert
 mkdocs==1.6.1
@@ -465,6 +488,7 @@ nbclient==0.10.2
     # via nbconvert
 nbconvert==7.17.2
     # via
+    #   -c (workspace)
     #   -r requirements.in
     #   jupyter
     #   jupyter-server
@@ -478,7 +502,9 @@ nest-asyncio2==1.7.4
 networkx==3.2.1
     # via torch
 notebook==7.6.3
-    # via jupyter
+    # via
+    #   -c (workspace)
+    #   jupyter
 notebook-shim==0.2.4
     # via
     #   jupyterlab
@@ -614,6 +640,7 @@ packaging==24.2
     #   jupyterlab
     #   jupyterlab-server
     #   keras
+    #   kernels
     #   lightning-utilities
     #   matplotlib
     #   mkdocs
@@ -647,6 +674,7 @@ pickleshare==0.7.5
     # via ipython
 pillow==13.0.0
     # via
+    #   -c (workspace)
     #   -r requirements.in
     #   deepface
     #   face-recognition
@@ -678,6 +706,7 @@ proto-plus==1.28.4
     # via google-api-core
 protobuf==7.36.2
     # via
+    #   -c (workspace)
     #   google-api-core
     #   googleapis-common-protos
     #   opentelemetry-proto
@@ -700,10 +729,12 @@ pure-eval==0.2.3
     # via stack-data
 pyarrow==25.0.1
     # via
+    #   -c (workspace)
     #   datasets
     #   streamlit
 pyasn1==0.6.5
     # via
+    #   -c (workspace)
     #   -r requirements.in
     #   pyasn1-modules
     #   rsa
@@ -728,6 +759,7 @@ pyflakes==3.3.2
     # via flake8
 pygments==2.21.0
     # via
+    #   -c (workspace)
     #   -r requirements.in
     #   ipython
     #   jupyter-console
@@ -760,7 +792,9 @@ python-dateutil==2.9.0.post0
     #   matplotlib
     #   pandas
 python-dotenv==1.2.4
-    # via -r requirements.in
+    # via
+    #   -c (workspace)
+    #   -r requirements.in
 python-json-logger==3.3.0
     # via jupyter-events
 python-multipart==0.0.32
@@ -777,6 +811,7 @@ pyyaml==6.0.2
     #   datasets
     #   huggingface-hub
     #   jupyter-events
+    #   kernels
     #   mkdocs
     #   mkdocs-get-deps
     #   pyyaml-env-tag
@@ -801,6 +836,7 @@ regex==2026.9.10
     #   transformers
 requests==2.34.2
     # via
+    #   -c (workspace)
     #   -r requirements.in
     #   bilibili-api
     #   deepface
@@ -854,6 +890,7 @@ sentencepiece==0.2.2
     # via airllm
 setuptools==84.1.0
     # via
+    #   -c (workspace)
     #   lightning-utilities
     #   tensorflow
     #   torch
@@ -871,6 +908,7 @@ sniffio==1.3.1
     # via openai
 soupsieve==4.1.5
     # via
+    #   -c (workspace)
     #   -r requirements.in
     #   beautifulsoup4
 stack-data==0.6.3
@@ -878,7 +916,9 @@ stack-data==0.6.3
 starlette==1.7.0
     # via streamlit
 streamlit==1.66.1
-    # via -r requirements.in
+    # via
+    #   -c (workspace)
+    #   -r requirements.in
 sympy==1.14.0
     # via torch
 tabulate==0.9.0
@@ -924,6 +964,8 @@ tokenizers==0.23.3
     # via transformers
 toml==0.10.2
     # via tensorflow-datasets
+tomlkit==0.15.3
+    # via kernels
 torch==2.14.0
     # via
     #   -r requirements.in
@@ -942,6 +984,7 @@ torchvision==0.29.0
     # via -r requirements.in
 tornado==6.6.1
     # via
+    #   -c (workspace)
     #   ipykernel
     #   jupyter-client
     #   jupyter-server
@@ -978,12 +1021,16 @@ traitlets==5.14.3
     #   nbclient
     #   nbconvert
     #   nbformat
-transformers==5.19.0
+transformers==5.25.0
     # via
     #   -r requirements.in
     #   airllm
 triton==3.8.0
     # via torch
+truststore==0.10.5
+    # via
+    #   httpcore2
+    #   httpx2
 typer==0.27.2
     # via transformers
 types-python-dateutil==2.9.0.20241206
@@ -1000,6 +1047,7 @@ typing-extensions==4.16.0
     #   etils
     #   gdown
     #   gymnasium
+    #   httpx2
     #   huggingface-hub
     #   jupyter-client
     #   jupyterlab
@@ -1032,6 +1080,7 @@ uritemplate==4.1.1
     # via google-api-python-client
 urllib3==2.8.0
     # via
+    #   -c (workspace)
     #   gdown
     #   opentelemetry-exporter-http-transport
     #   requests
@@ -1060,10 +1109,12 @@ websockets==15.0.1
     #   streamlit
 werkzeug==3.1.9
     # via
+    #   -c (workspace)
     #   flask
     #   flask-cors
 wheel==0.48.0
     # via
+    #   -c (workspace)
     #   -r requirements.in
     #   astunparse
 widgetsnbextension==4.0.13
