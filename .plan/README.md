@@ -63,7 +63,7 @@ due before it, and nothing is due inside it.
 | 6 | P-040 | Freeze the rule-comparator protocol | The E2 run needs it | agent drafts; owner approves | 2026-12-23 |
 | 7 | P-039 | Version floor code and unit tests | The fix P-038 promised | agent | 2026-12-23 |
 | 8 | P-020, P-023 | Owner action: enable Zenodo; release 0.2.0 | Blocks the launch and the reproduction | owner | 2026-12-23 |
-| 9 | P-042 | Owner action: check AIF's anonymity and dual-submission rules | Drafting starts 2027-01-04 | owner | 2026-12-23 |
+| 9 | P-042 | Owner action: check AIF's anonymity and dual-submission rules | Drafting starts 2027-01-04 | owner | Read 2026-12-24 (Venues note below) |
 | 10 | P-039, P-040 | Pinned runs on E2 | Results for the paper | agent | 2027-01-08 |
 | 11 | P-012, P-021, P-022 | Owner actions left from phases 0 and 1 (P-012 is in [phase 1](phase-1-records-spec.md)): the `SECURITY.md` key text, the delivery task, RELIA's new date | Open since 2026-10-19 | owner | 2027-01-08 |
 | 12 | P-041 | Witness log, with its cost | The one rewrite only a held log catches | agent | 2027-01-22 |
@@ -88,7 +88,12 @@ Notes, checked 2026-12-16 and 2026-12-17:
 - **Launch.** If 0.2.0 is not on PyPI by 2027-01-05, the owner moves the launch (P-024).
 - **Venues.** WASST (2027-01-04) is skipped. If P-041 is not ready by 2027-01-22, the
   AIF paper goes ahead without it. Agents in the Wild @ ICLR 2027 (2027-02-01,
-  non-archival) is optional, if AIF's rules allow it.
+  non-archival) is optional, if AIF's rules allow it. They do: [AIF's call](https://aiforensicsworkshop.com/)
+  (read 2026-12-24) bars simultaneous submission only "to another venue with
+  proceedings or a journal", and requires authors to "clearly document any overlap"
+  with simultaneously submitted papers. Its artifact repositories must be anonymized,
+  "including account names, repository names and comments", and not updated after the
+  deadline; arXiv preprints are allowed. Sending to both is the owner's call.
 
 ## Identity
 
@@ -216,7 +221,7 @@ gantt
   Launch (owner posts)                   :milestone, 2027-01-12, 0d
   Pilot agreement or dated no-pilot note :milestone, 2027-02-28, 0d
   P-041 log decision (owner)             :milestone, 2026-12-18, 0d
-  AIF rules check (owner)                :milestone, 2026-12-23, 0d
+  AIF rules read                         :milestone, done, 2026-12-24, 0d
   P-012, P-021, P-022 owner actions      :milestone, 2027-01-08, 0d
   section Hygiene
   P-023 rehearsal on main                :milestone, 2026-12-21, 0d
