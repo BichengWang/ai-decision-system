@@ -34,8 +34,17 @@ def _text_file(path):
     return Path(path).read_text(encoding="utf-8")
 
 
+def _positive_int(value):
+    number = int(value)
+    if number <= 0:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return number
+
+
 def _verify_options(parser):
     parser.add_argument("--record", required=True)
+    parser.add_argument("--min-schema-version", type=_positive_int, metavar="N",
+                        help="reject a claimed schema version below N (positive integer)")
     parser.add_argument("--require-signature", action="store_true",
                         help="also require a signature over the exact record file")
     parser.add_argument("--key", help="HMAC key file (with --require-signature)")
@@ -72,6 +81,10 @@ def _verified_document(args, kind, parse):
     document = parse(data.decode("utf-8"))
     if args.require_signature:
         attestation.require_signature(Path(args.record), data, document, kind, args)
+    record = document.get("record" if kind == "record" else "report") if isinstance(document, dict) else None
+    schema = record.get("schema_version") if isinstance(record, dict) else None
+    if args.min_schema_version is not None and type(schema) is int and schema < args.min_schema_version:
+        raise DecisionError(f"unsupported schema_version {schema}: below minimum {args.min_schema_version}")
     return document
 
 

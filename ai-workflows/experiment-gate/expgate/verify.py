@@ -135,9 +135,18 @@ def verify_record(record: dict) -> list[str]:
     return mismatches
 
 
+def _positive_int(value):
+    number = int(value)
+    if number <= 0:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return number
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("records", type=Path, nargs="+", metavar="DECISION_JSON")
+    parser.add_argument("--min-schema-version", type=_positive_int, metavar="N",
+                        help="reject a claimed schema version below N (positive integer)")
     parser.add_argument("--require-signature", action="store_true",
                         help="also require a signature over the exact record file")
     parser.add_argument("--key", type=Path, help="HMAC key file (with --require-signature)")
@@ -161,6 +170,9 @@ def main(argv=None) -> int:
             document = load_record(data.decode("utf-8"))
             if args.require_signature:
                 attestation.require_signature(path, data, document, args, key)
+            schema = document.get("schema_version", 1) if isinstance(document, dict) else None
+            if args.min_schema_version is not None and type(schema) is int and schema < args.min_schema_version:
+                raise ValueError(f"unsupported schema_version {schema}: below minimum {args.min_schema_version}")
             mismatches = verify_record(document)
         except signing.SignatureError as exc:
             print(f"{path}: signature: {exc}", file=sys.stderr)
