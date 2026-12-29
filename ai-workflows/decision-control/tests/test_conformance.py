@@ -271,6 +271,48 @@ class PolicyEngineVectorTests(unittest.TestCase):
 
 
 class VerifierTests(unittest.TestCase):
+    def test_min_schema_version_checks_claim_before_replay(self):
+        cases = (
+            ("valid/record-v6-review-approved-executed.json", "6", 0, 0),
+            ("valid/record-v4-review-approved-executed.json", "5", 0, 2),
+            ("tampered/record-v4-review-note-edit-stale-checksum.json", "5", 1, 2),
+            ("tampered/record-v6-review-target-mismatch.json", "6", 1, 1),
+            ("valid/evaluation-v2-gate-pass.json", "2", 0, 0),
+            ("valid/evaluation-v1-gate-fail.json", "2", 0, 2),
+            ("tampered/evaluation-v1-metric-edit-stale-checksum.json", "2", 1, 2),
+            ("tampered/evaluation-v2-metric-edit-stale-checksum.json", "2", 1, 1),
+        )
+        vectors = {vector["path"]: vector for vector in MANIFEST["vectors"]}
+        for path, floor, before, expected in cases:
+            with self.subTest(path=path):
+                self.assertEqual(verify(vectors[path]).returncode, before)
+                done = verify(vectors[path], extra=("--min-schema-version", floor))
+                self.assertEqual(done.returncode, expected, done.stdout + done.stderr)
+                if expected == 2:
+                    self.assertEqual(done.stdout, "")
+                    self.assertEqual(len(done.stderr.splitlines()), 1)
+                    self.assertIn("unsupported", done.stderr)
+                    version = json.loads(vector_file(vectors[path]).read_text(encoding="utf-8"))
+                    version = version.get("record", version.get("report"))["schema_version"]
+                    self.assertIn(str(version), done.stderr)
+                    self.assertIn(floor, done.stderr)
+
+    def test_min_schema_version_requires_positive_integer(self):
+        for command in ("replay", "replay-evaluation"):
+            vector = next(v for v in MANIFEST["vectors"] if v["verify"]["command"][1] == command)
+            for value in ("0", "-1", "1.5", "nope"):
+                with self.subTest(command=command, value=value):
+                    done = verify(vector, extra=("--min-schema-version", value))
+                    self.assertEqual(done.returncode, 2)
+                    self.assertIn("error: argument --min-schema-version:", done.stderr)
+
+    def test_malformed_records_keep_exit_2_with_floor(self):
+        for vector in MANIFEST["vectors"]:
+            if vector["expect"] == "invalid":
+                with self.subTest(path=vector["path"]):
+                    done = verify(vector, extra=("--min-schema-version", "5"))
+                    self.assertEqual(done.returncode, 2, done.stderr)
+
     def test_verifier_exit_codes(self):
         for vector in MANIFEST["vectors"]:
             with self.subTest(path=vector["path"]):

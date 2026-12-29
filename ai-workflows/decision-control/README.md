@@ -459,6 +459,11 @@ explicitly promotes that record to v2, preserving its inputs and prior approval.
 rejected (exit 2) rather than silently reinterpreted. Policy-evaluation reports use
 their own schema (1 or 2, above).
 
+`replay` and `replay-evaluation` accept `--min-schema-version N` (a positive integer).
+A claimed version below N exits 2 (unsupported) before replay, with a one-line reason on stderr:
+floor 5 rejects schema 4 records; floor 2 rejects schema 1 evaluations. Omitting the flag preserves
+existing behavior. It combines with `--require-signature`, which is checked first.
+
 #### Schema 6 event times and review binding
 
 New decisions use `schema_version: 6`. Within a record, replay checks that

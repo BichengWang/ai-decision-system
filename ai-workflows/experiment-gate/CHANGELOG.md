@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- `experiment-gate-verify --min-schema-version N` rejects a claimed schema version below the positive
+  integer floor before replay (exit 2, one-line stderr reason). Optional; combines with `--require-signature`.
+
 ## [0.2.0] - Unreleased
 
 ### Compatibility and upgrading

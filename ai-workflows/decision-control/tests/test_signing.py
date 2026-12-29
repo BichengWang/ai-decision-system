@@ -61,6 +61,32 @@ class SigningTests(unittest.TestCase):
         record.write_bytes(self.record.read_bytes())
         self.assertEqual(self.call("replay", "--record", str(record))[0], 0)
 
+    def test_min_schema_version_combines_with_required_signature(self):
+        for command, kind, current, older, floor in (
+            ("replay", "record", "record-v6-review-approved-executed.json",
+             "record-v4-review-approved-executed.json", "5"),
+            ("replay-evaluation", "evaluation", "evaluation-v2-gate-pass.json",
+             "evaluation-v1-gate-fail.json", "2"),
+        ):
+            for name, expected in ((current, 0), (older, 2)):
+                with self.subTest(command=command, record=name):
+                    record = self.root / name
+                    data = (EXAMPLES.parent / "conformance/valid" / name).read_bytes()
+                    record.write_bytes(data)
+                    envelope = attestation.sign_bytes(data, name, json.loads(data), signing.load_key(self.key), kind)
+                    attestation.envelope_path(record).write_text(json.dumps(envelope), encoding="utf-8")
+                    args = (command, "--record", str(record), "--require-signature", "--key", str(self.key))
+                    self.assertEqual(self.call(*args)[0], 0)
+                    code, out, err = self.call(*args, "--min-schema-version", floor)
+                    self.assertEqual(code, expected, err)
+                    if expected == 2:
+                        self.assertEqual(out, "")
+                        self.assertEqual(len(err.splitlines()), 1)
+                        self.assertIn("unsupported", err)
+                    else:
+                        attestation.envelope_path(record).unlink()
+                        self.assertEqual(self.call(*args, "--min-schema-version", floor)[0], 1)
+
     def test_schema_five_signature_replays_with_its_own_predicate(self):
         fixture = EXAMPLES.parent / "conformance" / "valid" / "record-v5-review-approved-executed.json"
         record = self.root / fixture.name

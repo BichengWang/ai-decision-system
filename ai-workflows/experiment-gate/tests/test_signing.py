@@ -74,6 +74,20 @@ class SigningTest(unittest.TestCase):
                          {"schema": "https://github.com/BichengWang/ai-decision-system/schema/expgate/decision.v3.json"})
         self.assertEqual(envelope["signatures"][0]["keyid"], signing.key_id(signing.load_key(self.key)))
 
+    def test_min_schema_version_combines_with_required_signature(self):
+        self.assertEqual(self.verify(None, "--min-schema-version", "3")[0], 0)
+        self.assertEqual(self.verify(None, "--min-schema-version", "3", key=self.other)[0], 1)
+        old = self.root / "decision.json"
+        old.write_bytes((EXAMPLES.parent / "conformance/valid/decision-v2-ship.json").read_bytes())
+        envelope = attestation.sign_bytes(old.read_bytes(), old.name,
+                                          json.loads(old.read_bytes()), signing.load_key(self.key))
+        Path(str(old) + ".dsse.json").write_text(json.dumps(envelope), encoding="utf-8")
+        self.assertEqual(self.verify(old)[0], 0)
+        code, out, err = self.verify(old, "--min-schema-version", "3")
+        self.assertEqual((code, out), (2, ""))
+        self.assertEqual(len(err.splitlines()), 1)
+        self.assertIn("unsupported", err)
+
     def test_every_scenario_gets_its_own_envelope(self):
         out = self.root / "all"
         self.assertEqual(call(run_main, "--all-scenarios", "--out", out, "--sign-key", self.key)[0], 0)

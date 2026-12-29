@@ -143,6 +143,11 @@ python -m expgate.verify review-run/decision.json
 experiment-gate-verify review-run/*/decision.json
 ```
 
+Use `--min-schema-version N` (a positive integer) to reject a record claiming a version below N
+before replay: exit 2 (unsupported), with a one-line reason on stderr. For example,
+`--min-schema-version 3` rejects schema 2. Omitting it preserves existing behavior;
+it can be combined with `--require-signature`, which is checked first.
+
 Verification recomputes the input digest under the record's schema and calls
 `evaluate` with the running version and the record's schema. It names mismatches in
 the decision, reasons, metrics, experiment, policy, sample-ratio, and sequential

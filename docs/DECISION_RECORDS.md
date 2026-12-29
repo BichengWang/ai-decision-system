@@ -247,8 +247,14 @@ not adoption evidence.
 ## Exit codes
 
 Shared meaning: **0** success / accepted check; **1** completed but not accepted
-(or action not performed); **2** invalid input, usage or unreadable file;
+(or action not performed); **2** invalid or unsupported input, usage or unreadable file;
 **3** ran without explicit question metric gates (Jev evaluation only).
+
+`experiment-gate-verify` and `decision-control replay` / `replay-evaluation` accept
+`--min-schema-version N`, where N must be a positive integer (otherwise an argparse usage error).
+A record whose claimed schema version is below N exits 2 (unsupported) before replay, with a
+one-line reason on stderr. Without the flag, behavior is unchanged. With `--require-signature`,
+the signature is checked first, then the floor and replay. Jev has no version-floor option.
 
 | CLI | Actual outcomes |
 | --- | --- |
