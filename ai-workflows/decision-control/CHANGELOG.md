@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- `replay` and `replay-evaluation` accept `--min-schema-version N`: a claimed schema version below the
+  positive integer floor exits 2 before replay, with a one-line stderr reason. Optional; combines with
+  `--require-signature`.
+
 ## [0.2.0] - Unreleased
 
 ### Compatibility and upgrading

@@ -101,6 +101,44 @@ class ManifestTest(unittest.TestCase):
 
 
 class VerifierOverVectorsTest(unittest.TestCase):
+    def verify(self, path, *extra):
+        return subprocess.run([sys.executable, "-m", "expgate.verify", str(CONFORMANCE / path), *extra],
+                              cwd=ROOT, env={**os.environ, "PYTHONPATH": str(ROOT)},
+                              capture_output=True, text=True, timeout=60)
+
+    def test_min_schema_version_checks_claim_before_replay(self):
+        cases = (
+            ("valid/decision-v3-ship.json", "3", 0, 0),
+            ("valid/decision-v2-ship.json", "3", 0, 2),
+            ("tampered/decision-v2-input-edited.json", "3", 1, 2),
+            ("tampered/decision-v3-input-edited.json", "3", 1, 1),
+        )
+        for path, floor, before, expected in cases:
+            with self.subTest(path=path):
+                self.assertEqual(self.verify(path).returncode, before)
+                done = self.verify(path, "--min-schema-version", floor)
+                self.assertEqual(done.returncode, expected, done.stdout + done.stderr)
+                if expected == 2:
+                    self.assertEqual(done.stdout, "")
+                    self.assertEqual(len(done.stderr.splitlines()), 1)
+                    self.assertIn("unsupported", done.stderr)
+                    self.assertIn("2", done.stderr)
+                    self.assertIn("3", done.stderr)
+
+    def test_min_schema_version_requires_positive_integer(self):
+        for value in ("0", "-1", "1.5", "nope"):
+            with self.subTest(value=value):
+                done = self.verify("valid/decision-v3-ship.json", "--min-schema-version", value)
+                self.assertEqual(done.returncode, 2)
+                self.assertIn("error: argument --min-schema-version:", done.stderr)
+
+    def test_malformed_records_keep_exit_2_with_floor(self):
+        for vector in MANIFEST["vectors"]:
+            if vector["expect"] == "invalid":
+                with self.subTest(path=vector["path"]):
+                    done = self.verify(vector["path"], "--min-schema-version", "3")
+                    self.assertEqual(done.returncode, 2, done.stderr)
+
     def test_verifier_exit_code_matches_every_vector(self):
         env = {**os.environ, "PYTHONPATH": str(ROOT)}
         for vector in MANIFEST["vectors"]:
