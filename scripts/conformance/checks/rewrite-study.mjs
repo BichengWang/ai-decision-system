@@ -83,11 +83,11 @@ async function replay(item, target, { runtime, tmp, env }) {
   return { outcome: code === 0 ? "accept" : "reject", exit_code: code };
 }
 
-function projection(document, pointers) {
+export function projection(document, pointers) {
   return pointers.map((pointer) => resolvePointer(document, pointer));
 }
 
-async function readCandidate(item, target, file) {
+export async function readCandidate(item, target, file) {
   try {
     const document = item.candidate
       ? readDocument(item.candidate, file)
@@ -98,7 +98,7 @@ async function readCandidate(item, target, file) {
   }
 }
 
-function receipt(expected, candidate, pointers) {
+export function receipt(expected, candidate, pointers) {
   if (candidate.invalid) return candidate.invalid;
   try {
     const actual = canonicalizeRfc8785(projection(candidate.document, pointers));
@@ -130,7 +130,7 @@ export function witnessAnchor(record, fields, cutoff) {
   return { head, length: record.events.length };
 }
 
-function witness(expected, candidate, pointer, fields, cutoff) {
+export function witness(expected, candidate, pointer, fields, cutoff) {
   if (candidate.invalid) return candidate.invalid;
   try {
     const actual = witnessAnchor(resolvePointer(candidate.document, pointer), fields, cutoff);

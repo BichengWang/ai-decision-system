@@ -125,7 +125,7 @@ export async function runVerifier(argv, options) {
   return result;
 }
 
-function commandFor(vector, target, bin) {
+export function commandFor(vector, target, bin) {
   const [name, ...args] = vector.spec.verify.command;
   return [path.join(bin, name), ...args.map((arg) => (arg === "{path}" ? target : arg))];
 }
