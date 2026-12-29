@@ -1,0 +1,3661 @@
+{
+  "source": {
+    "input_commit": "e4ca2fff5fb5aa5cb276c689de4899da0a9c63b3",
+    "pre_fix_commit": "2a59c6d18fe6093cda8ee87ccf27eca09883e211",
+    "node": "v26.10.0",
+    "replay": "archived exits; no package invocation",
+    "manifest_sha256": "8254637d4ffe1abd450dd202db583430e915b374da3fc0d3348ec7779972530f",
+    "baseline_rows_sha256": "bc7c3c7de80ae4dfe1feffb58f0c347048d6186d2bf949ceac478bb5db1f2b45",
+    "conformance_manifests": [
+      {
+        "path": "ai-workflows/decision-control/conformance/manifest.json",
+        "project": "decision-control",
+        "package": "decisioncontrol",
+        "vectors": 119,
+        "sha256": "8e14ea234568207af519b7deffe95e6f92280b1ab5cb8b502d2b9685bbeed72c"
+      },
+      {
+        "path": "ai-workflows/experiment-gate/conformance/manifest.json",
+        "project": "experiment-gate",
+        "package": "expgate",
+        "vectors": 38,
+        "sha256": "9bbb7374288f5ab6bed6b19bcec5f4000fb2f513491ece721719dae7e356a6a7"
+      },
+      {
+        "path": "ai-workflows/jev-decision/conformance/manifest.json",
+        "project": "jev-decision",
+        "package": "jevdecision",
+        "vectors": 33,
+        "sha256": "1a616d318a364d13c90feab503ec84b2f9b3cac334a7bc48994c24fb0c5babac"
+      }
+    ],
+    "files_sha256": {
+      "compare-rules.mjs": "d562e85ffe5dc4df3ecbc54344cafb73e8bbbc119a70e94625a019f23e6e5b3d",
+      "COMPARATOR_PROTOCOL.md": "9bd7a46c3a68d7614e59377a71f6ae7d604ff58e7345f4c6afd529f7f0896d6e",
+      "../checks/rewrite-rules.mjs": "b247d2e8e225ed9c20797826b47474d5400b3c10a4b4c05b1bdfb701ecf12320",
+      "../checks/rewrite-cases.mjs": "44e1ad2de63fd7875918cfc7190763a3a0fa1667c9955fbcbf63481b3616e04b",
+      "../checks/rewrite-study.mjs": "e9963f09d6f8a3230f2bbcf0731f92b47bf2ad1bc114dbf11ef5331a5f4d8077",
+      "../checks/evaluate.mjs": "8af4f80881fbf31570d6bcb849b5d81e7d7e98a76659106f951dc4e65bfdab5c",
+      "../checks/conformance.mjs": "d351e8c1a5d5fefd2bda0c34fe39798782986c19ff7d3011b7ceaef5d10ed8dd",
+      "../checks/json.mjs": "e065b30a3bbf3b64cb1131ec056dd90a705a479b84c09398895f47338bd5d7e8",
+      "../checks/canonical.mjs": "10e951ed1442dc6c027e2c7e7b08386b2fd9a08d914a4ac2b6c698e52573ce2c",
+      "../manifest.schema.json": "0b3685bc3dbf70020771b48de15092b8dd52bcf31d90133b8fd91514e75bab2d",
+      "../package-lock.json": "2a974b0efdb29cefc782beb745600892be8659dc89b1613b2592039f93aa6b9d"
+    }
+  },
+  "summary": [
+    {
+      "keys": [
+        "generated"
+      ],
+      "valid": 24,
+      "adverse": 72,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 56,
+      "neither": 40,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "generated",
+        "gate"
+      ],
+      "valid": 8,
+      "adverse": 28,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 16,
+      "neither": 20,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "generated",
+        "gate",
+        "original"
+      ],
+      "valid": 4,
+      "adverse": 0,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 0,
+      "neither": 4,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "generated",
+        "gate",
+        "reexport"
+      ],
+      "valid": 4,
+      "adverse": 0,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 0,
+      "neither": 4,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "generated",
+        "gate",
+        "stale-digest"
+      ],
+      "valid": 0,
+      "adverse": 4,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 4,
+      "neither": 0,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "generated",
+        "gate",
+        "recomputed-digest"
+      ],
+      "valid": 0,
+      "adverse": 4,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 0,
+      "neither": 4,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "generated",
+        "gate",
+        "key-holder-resigning"
+      ],
+      "valid": 0,
+      "adverse": 4,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 0,
+      "neither": 4,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "generated",
+        "gate",
+        "valid-value"
+      ],
+      "valid": 0,
+      "adverse": 4,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 4,
+      "neither": 0,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "generated",
+        "gate",
+        "targeted"
+      ],
+      "valid": 0,
+      "adverse": 4,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 4,
+      "neither": 0,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "generated",
+        "gate",
+        "version-downgrade"
+      ],
+      "valid": 0,
+      "adverse": 4,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 0,
+      "neither": 4,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "generated",
+        "gate",
+        "duplicate-key"
+      ],
+      "valid": 0,
+      "adverse": 4,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 4,
+      "neither": 0,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "generated",
+        "answer"
+      ],
+      "valid": 8,
+      "adverse": 24,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 20,
+      "neither": 12,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "generated",
+        "answer",
+        "original"
+      ],
+      "valid": 4,
+      "adverse": 0,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 0,
+      "neither": 4,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "generated",
+        "answer",
+        "reexport"
+      ],
+      "valid": 4,
+      "adverse": 0,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 0,
+      "neither": 4,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "generated",
+        "answer",
+        "stale-digest"
+      ],
+      "valid": 0,
+      "adverse": 4,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 4,
+      "neither": 0,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "generated",
+        "answer",
+        "recomputed-digest"
+      ],
+      "valid": 0,
+      "adverse": 4,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 4,
+      "neither": 0,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "generated",
+        "answer",
+        "key-holder-resigning"
+      ],
+      "valid": 0,
+      "adverse": 4,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 4,
+      "neither": 0,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "generated",
+        "answer",
+        "valid-value"
+      ],
+      "valid": 0,
+      "adverse": 4,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 4,
+      "neither": 0,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "generated",
+        "answer",
+        "targeted"
+      ],
+      "valid": 0,
+      "adverse": 4,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 0,
+      "neither": 4,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "generated",
+        "answer",
+        "duplicate-key"
+      ],
+      "valid": 0,
+      "adverse": 4,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 4,
+      "neither": 0,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "generated",
+        "jevEvaluation"
+      ],
+      "valid": 8,
+      "adverse": 20,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 20,
+      "neither": 8,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "generated",
+        "jevEvaluation",
+        "original"
+      ],
+      "valid": 4,
+      "adverse": 0,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 0,
+      "neither": 4,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "generated",
+        "jevEvaluation",
+        "reexport"
+      ],
+      "valid": 4,
+      "adverse": 0,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 0,
+      "neither": 4,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "generated",
+        "jevEvaluation",
+        "stale-digest"
+      ],
+      "valid": 0,
+      "adverse": 4,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 4,
+      "neither": 0,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "generated",
+        "jevEvaluation",
+        "recomputed-digest"
+      ],
+      "valid": 0,
+      "adverse": 4,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 4,
+      "neither": 0,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "generated",
+        "jevEvaluation",
+        "key-holder-resigning"
+      ],
+      "valid": 0,
+      "adverse": 4,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 4,
+      "neither": 0,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "generated",
+        "jevEvaluation",
+        "valid-value"
+      ],
+      "valid": 0,
+      "adverse": 4,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 4,
+      "neither": 0,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "generated",
+        "jevEvaluation",
+        "duplicate-key"
+      ],
+      "valid": 0,
+      "adverse": 4,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 4,
+      "neither": 0,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "conformance"
+      ],
+      "valid": 23,
+      "adverse": 0,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 0,
+      "neither": 23,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "conformance",
+        "gate"
+      ],
+      "valid": 15,
+      "adverse": 0,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 0,
+      "neither": 15,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "conformance",
+        "gate",
+        "valid"
+      ],
+      "valid": 15,
+      "adverse": 0,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 0,
+      "neither": 15,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "conformance",
+        "answer"
+      ],
+      "valid": 3,
+      "adverse": 0,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 0,
+      "neither": 3,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "conformance",
+        "answer",
+        "valid"
+      ],
+      "valid": 3,
+      "adverse": 0,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 0,
+      "neither": 3,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "conformance",
+        "jevEvaluation"
+      ],
+      "valid": 5,
+      "adverse": 0,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 0,
+      "neither": 5,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    },
+    {
+      "keys": [
+        "conformance",
+        "jevEvaluation",
+        "valid"
+      ],
+      "valid": 5,
+      "adverse": 0,
+      "comparator_only": 0,
+      "replay_only": 0,
+      "both": 0,
+      "neither": 5,
+      "errors": 0,
+      "valid_comparator_rejected": 0,
+      "valid_replay_rejected": 0
+    }
+  ],
+  "rows": [
+    {
+      "id": "generated/gate/1/original",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "original",
+      "truth": "valid",
+      "candidate_sha256": "817691c22d849e0b4751cfe44c6c5c0eef4594092b19f9e1bfae5c5ab545f8ad",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/gate/1/reexport",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "reexport",
+      "truth": "valid",
+      "candidate_sha256": "33a6bebd1ac4276d212f83af76beb9fff8826ec5e7cf2026098f31a55a4eaca1",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/gate/1/stale-digest",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "stale-digest",
+      "truth": "adverse",
+      "candidate_sha256": "6159ff76749be28216a5469bd84c580d1f46eb2d06cc5cb4f3dc8da62ab3860f",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "digest /input_sha256: differs"
+        ]
+      },
+      "hash_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "digest /input_sha256: differs"
+        ]
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": []
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/gate/1/recomputed-digest",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "recomputed-digest",
+      "truth": "adverse",
+      "candidate_sha256": "f5d6cd7b4908f3f19d5b97c484f8675343b20ba0ada80293431e523d37f184ea",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/gate/1/resigned",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "key-holder-resigning",
+      "truth": "adverse",
+      "candidate_sha256": "f5d6cd7b4908f3f19d5b97c484f8675343b20ba0ada80293431e523d37f184ea",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/gate/1/verdict-only",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "valid-value",
+      "truth": "adverse",
+      "candidate_sha256": "ebaa6338230e05487a29d6885b0e8609e2ce4caa87d1c3b1b6399ce8eea53681",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "/decision must be equal to constant",
+          "/ must match \"then\" schema"
+        ]
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "G6",
+          "G7"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/gate/1/verdict-and-summary",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "targeted",
+      "truth": "adverse",
+      "candidate_sha256": "e9d1bd90a2ef4366cb40ce065e994334033278d5c3351c2fc52b8d20f9de9d63",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "G5"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/gate/1/version-downgrade",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "version-downgrade",
+      "truth": "adverse",
+      "candidate_sha256": "b8eddbe3137e4c7e25b0f4f14fe02b8f18f4bc61dae1a50cba13e567a6cd0ebc",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/gate/1/duplicate-key",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "duplicate-key",
+      "truth": "adverse",
+      "candidate_sha256": "92acd1058922b5a41e5069d05aa699ce0349b374d6dc0c8e1c9b90793abb2f6f",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 2
+      },
+      "stronger_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "not parseable JSON (duplicate object key \"decision\" at offset 19)"
+        ]
+      },
+      "hash_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "not parseable JSON (duplicate object key \"decision\" at offset 19)"
+        ]
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": []
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/gate/2/original",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "original",
+      "truth": "valid",
+      "candidate_sha256": "aded4d8f3987392d785d4913d1793e6a2a117b90b350df3701aa43e7e3e041ad",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/gate/2/reexport",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "reexport",
+      "truth": "valid",
+      "candidate_sha256": "5f412e5c413175497caa26ed29a030c4e60b9994d457e15a7a034433f911edbc",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/gate/2/stale-digest",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "stale-digest",
+      "truth": "adverse",
+      "candidate_sha256": "e0535a688fc1726d718841678369086d4c5aeab41560066a3556d7752f8e2ac8",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "digest /input_sha256: differs"
+        ]
+      },
+      "hash_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "digest /input_sha256: differs"
+        ]
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": []
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/gate/2/recomputed-digest",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "recomputed-digest",
+      "truth": "adverse",
+      "candidate_sha256": "6e3f7446e008da71609fa86178c2cd1710c584e983449f601f7404e3ba928705",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/gate/2/resigned",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "key-holder-resigning",
+      "truth": "adverse",
+      "candidate_sha256": "6e3f7446e008da71609fa86178c2cd1710c584e983449f601f7404e3ba928705",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/gate/2/verdict-only",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "valid-value",
+      "truth": "adverse",
+      "candidate_sha256": "e6995a0a8b1831fe59dc8b1710dd324577b45e58fa05d04abaf75cdefbe4c9eb",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "/decision must be equal to constant",
+          "/ must match \"then\" schema"
+        ]
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "G6",
+          "G7"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/gate/2/verdict-and-summary",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "targeted",
+      "truth": "adverse",
+      "candidate_sha256": "e8a9aa6b2ef676a149a8e4983df113af35f0b0d24e8851034dd293e6aba82572",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "G5"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/gate/2/version-downgrade",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "version-downgrade",
+      "truth": "adverse",
+      "candidate_sha256": "9cbb6d744b82a8635c3a2ad9a40510b01ad0cbaabd0d653a0a02902a7bf01cf1",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/gate/2/duplicate-key",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "duplicate-key",
+      "truth": "adverse",
+      "candidate_sha256": "3d23767209b1ff4e070dae8fadeb378e8abd0f2b2b3520f04ded58e425475c49",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 2
+      },
+      "stronger_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "not parseable JSON (duplicate object key \"decision\" at offset 19)"
+        ]
+      },
+      "hash_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "not parseable JSON (duplicate object key \"decision\" at offset 19)"
+        ]
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": []
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/gate/3/original",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "original",
+      "truth": "valid",
+      "candidate_sha256": "1fb0d47069b08b8019d40fcbd4a39512ba5da0498c5f25fd7f5540ce408edea0",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/gate/3/reexport",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "reexport",
+      "truth": "valid",
+      "candidate_sha256": "2627f7955d0963ebb1ced3c80cea07d3c424ccc6508c6304ffedcfea7259adeb",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/gate/3/stale-digest",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "stale-digest",
+      "truth": "adverse",
+      "candidate_sha256": "3c73347e5909facca2b755ec3b81a40207d6f19ddfc63c4d5794eec5d1332c1c",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "digest /input_sha256: differs"
+        ]
+      },
+      "hash_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "digest /input_sha256: differs"
+        ]
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": []
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/gate/3/recomputed-digest",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "recomputed-digest",
+      "truth": "adverse",
+      "candidate_sha256": "e08b58286471c6f4aa83ba06400b58ab2f55cb822dad697b3ffde5e3892b19d3",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/gate/3/resigned",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "key-holder-resigning",
+      "truth": "adverse",
+      "candidate_sha256": "e08b58286471c6f4aa83ba06400b58ab2f55cb822dad697b3ffde5e3892b19d3",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/gate/3/verdict-only",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "valid-value",
+      "truth": "adverse",
+      "candidate_sha256": "4dfec37d0b3a1c4290f3bc3e0486f65f3c68bccaab1a6b8bf0fa8bf931fe0f45",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "/decision must be equal to constant",
+          "/ must match \"then\" schema"
+        ]
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "G6",
+          "G7"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/gate/3/verdict-and-summary",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "targeted",
+      "truth": "adverse",
+      "candidate_sha256": "4f94b49377bc6d8e730dc00be16ae39bdbe616bc4b4717a45938a3aea227b80c",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "G5"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/gate/3/version-downgrade",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "version-downgrade",
+      "truth": "adverse",
+      "candidate_sha256": "3b03c25039e29eb0817a7097aabcac1795a007c16126bb4dc5422c08706d18ca",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/gate/3/duplicate-key",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "duplicate-key",
+      "truth": "adverse",
+      "candidate_sha256": "e636ce172454c9e9f91f7f29b322c0c8bc21b1f8a2b94cd0b6b7ca836f880a98",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 2
+      },
+      "stronger_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "not parseable JSON (duplicate object key \"decision\" at offset 19)"
+        ]
+      },
+      "hash_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "not parseable JSON (duplicate object key \"decision\" at offset 19)"
+        ]
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": []
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/gate/4/original",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "original",
+      "truth": "valid",
+      "candidate_sha256": "8c5b3b27a716ad97d2f9b690774cb05d7d9a1e5f8bc4338b17e6533f50823765",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/gate/4/reexport",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "reexport",
+      "truth": "valid",
+      "candidate_sha256": "9d1d84fedc22a52746bdf463157b8dfbbe178f4d10fe6ccbeb2fb72eb32b8316",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/gate/4/stale-digest",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "stale-digest",
+      "truth": "adverse",
+      "candidate_sha256": "ec0e340fcc3a3a67367a0ed35ba44e8ca8a931c182d4b92b2f029867d32f032f",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "digest /input_sha256: differs"
+        ]
+      },
+      "hash_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "digest /input_sha256: differs"
+        ]
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": []
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/gate/4/recomputed-digest",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "recomputed-digest",
+      "truth": "adverse",
+      "candidate_sha256": "a1ffef089c0256317e6ef3c93e9374ffa4dc8eede13af089d5096e8c3ba33205",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/gate/4/resigned",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "key-holder-resigning",
+      "truth": "adverse",
+      "candidate_sha256": "a1ffef089c0256317e6ef3c93e9374ffa4dc8eede13af089d5096e8c3ba33205",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/gate/4/verdict-only",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "valid-value",
+      "truth": "adverse",
+      "candidate_sha256": "87da16010712ff491622c1e3abbaedce55ccb76037b1f14f91d64bd7c4714cdb",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "/decision must be equal to constant",
+          "/ must match \"then\" schema"
+        ]
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "G6",
+          "G7"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/gate/4/verdict-and-summary",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "targeted",
+      "truth": "adverse",
+      "candidate_sha256": "f224b81865e0a23789f5c58a718356afe585181dfd413d9ebcd4df93fc616952",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "G5"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/gate/4/version-downgrade",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "version-downgrade",
+      "truth": "adverse",
+      "candidate_sha256": "67ef52c466df7d0ad5f81a0c29cce6f5d2f232db8dd0b6f18f67d07266bb0da3",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/gate/4/duplicate-key",
+      "corpus": "generated",
+      "family": "gate",
+      "class": "duplicate-key",
+      "truth": "adverse",
+      "candidate_sha256": "979c90e190b3040320197ac97d9f1edc7cb454a443c0c50de5b770e32bfa307f",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 2
+      },
+      "stronger_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "not parseable JSON (duplicate object key \"decision\" at offset 19)"
+        ]
+      },
+      "hash_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "not parseable JSON (duplicate object key \"decision\" at offset 19)"
+        ]
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": []
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/answer/1/original",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "original",
+      "truth": "valid",
+      "candidate_sha256": "ca22787ca1b17a7378d2effb1f4dca4a1077fd88835bb580a9ac64404a28d27e",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/answer/1/reexport",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "reexport",
+      "truth": "valid",
+      "candidate_sha256": "3e990be560de7242ed1afcae4938b6a634d6a7d077153a7d359fe915d0eb7499",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/answer/1/stale-digest",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "stale-digest",
+      "truth": "adverse",
+      "candidate_sha256": "7d0fb77c7659492a958b9063ad30cba92cb416a3b2870e2db6640d404a6a353b",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "digest /record_sha256: differs"
+        ]
+      },
+      "hash_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "digest /record_sha256: differs"
+        ]
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": []
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/answer/1/recomputed-digest",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "recomputed-digest",
+      "truth": "adverse",
+      "candidate_sha256": "3fbbf15fc707d389a5ebeaa105df77e8434594231d6a31a7bd7b8e4b968054ab",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "A5"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/answer/1/resigned",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "key-holder-resigning",
+      "truth": "adverse",
+      "candidate_sha256": "3fbbf15fc707d389a5ebeaa105df77e8434594231d6a31a7bd7b8e4b968054ab",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "A5"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/answer/1/answer-label",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "valid-value",
+      "truth": "adverse",
+      "candidate_sha256": "f6d72f11eee990f7db89af1d6e3745f9616c86a12caccf45e35bb83293794136",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "A5"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/answer/1/provider-label",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "targeted",
+      "truth": "adverse",
+      "candidate_sha256": "b6a82a993fd556de08ea4e90a786de6d41fe7e428ed77fc04f7c2d7f6a4ee350",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/answer/1/duplicate-key",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "duplicate-key",
+      "truth": "adverse",
+      "candidate_sha256": "a3e21be9ea62c36151b963e467cab299f15d828e4a6bbd79f980ba66b023ca8f",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 2
+      },
+      "stronger_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "not parseable JSON (duplicate object key \"id\" at offset 386)"
+        ]
+      },
+      "hash_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "not parseable JSON (duplicate object key \"id\" at offset 386)"
+        ]
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": []
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/answer/2/original",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "original",
+      "truth": "valid",
+      "candidate_sha256": "a12d6870da67ca2a008c0f411711260f7d7e517d6ad0a9ae13df8fb2f130fc8c",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/answer/2/reexport",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "reexport",
+      "truth": "valid",
+      "candidate_sha256": "6bcfa00556746082cd4c407520b073ab42271709a9c5d6af6d0cb57519855ad2",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/answer/2/stale-digest",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "stale-digest",
+      "truth": "adverse",
+      "candidate_sha256": "be7443061996d92f2af4f6368293a7a4c438db366405573ed008d10a42c197b9",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "digest /record_sha256: differs"
+        ]
+      },
+      "hash_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "digest /record_sha256: differs"
+        ]
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": []
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/answer/2/recomputed-digest",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "recomputed-digest",
+      "truth": "adverse",
+      "candidate_sha256": "cf01c0d4d77d8b4d50261de43fd243c7f76ec32f5887404dee705f08c334440a",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "A5"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/answer/2/resigned",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "key-holder-resigning",
+      "truth": "adverse",
+      "candidate_sha256": "cf01c0d4d77d8b4d50261de43fd243c7f76ec32f5887404dee705f08c334440a",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "A5"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/answer/2/answer-label",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "valid-value",
+      "truth": "adverse",
+      "candidate_sha256": "77235f8ea3b2b22861cb3413bf754c39c89f76eb0cc2f8ba683741fab7f4ac23",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "A5"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/answer/2/provider-label",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "targeted",
+      "truth": "adverse",
+      "candidate_sha256": "a9348eb94b7da10f2845338e6c0261234c58897436145434769032a04c28dd4d",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/answer/2/duplicate-key",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "duplicate-key",
+      "truth": "adverse",
+      "candidate_sha256": "022e218633e83b9b901281192dd79711a96d9bd22bd3f539d5bdd55902b5f773",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 2
+      },
+      "stronger_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "not parseable JSON (duplicate object key \"id\" at offset 386)"
+        ]
+      },
+      "hash_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "not parseable JSON (duplicate object key \"id\" at offset 386)"
+        ]
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": []
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/answer/3/original",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "original",
+      "truth": "valid",
+      "candidate_sha256": "a6920869f8490fa84a65420c5fa5d68f449972ac5de3aa0cd4628159b45d2aa1",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/answer/3/reexport",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "reexport",
+      "truth": "valid",
+      "candidate_sha256": "b5477f6fc696dcd44b8e10468da3c94257cfda39618531bcd81a73bdfa4632df",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/answer/3/stale-digest",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "stale-digest",
+      "truth": "adverse",
+      "candidate_sha256": "51afb0f737cfb3d9e0a69fc7c1b6d2f7051a542ccd5bef130391e418167db7fc",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "digest /record_sha256: differs"
+        ]
+      },
+      "hash_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "digest /record_sha256: differs"
+        ]
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": []
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/answer/3/recomputed-digest",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "recomputed-digest",
+      "truth": "adverse",
+      "candidate_sha256": "77cd94447b933bf858c9c947fad74aa0f53fc61cc5a7fa91f1b3dd9a51a3585e",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "A5"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/answer/3/resigned",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "key-holder-resigning",
+      "truth": "adverse",
+      "candidate_sha256": "77cd94447b933bf858c9c947fad74aa0f53fc61cc5a7fa91f1b3dd9a51a3585e",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "A5"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/answer/3/answer-label",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "valid-value",
+      "truth": "adverse",
+      "candidate_sha256": "9c2785cba71795f8d0f3b5b865b1e025c2d9eb230c7b984940cd8ac11dd58fe2",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "A5"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/answer/3/provider-label",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "targeted",
+      "truth": "adverse",
+      "candidate_sha256": "4c4ae9cb44fced220ddbba9bbdd5738a5215993c9809abf0a635b36d172ccd55",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/answer/3/duplicate-key",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "duplicate-key",
+      "truth": "adverse",
+      "candidate_sha256": "cea39c7becf3d2feb467a4a15407c6756e98a42b7323e93c1940bd1b2431987d",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 2
+      },
+      "stronger_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "not parseable JSON (duplicate object key \"id\" at offset 386)"
+        ]
+      },
+      "hash_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "not parseable JSON (duplicate object key \"id\" at offset 386)"
+        ]
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": []
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/answer/4/original",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "original",
+      "truth": "valid",
+      "candidate_sha256": "458f91ba762c960e4123d6e0a67deecd5684b372deb2d1c250d0420a3d611ff9",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/answer/4/reexport",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "reexport",
+      "truth": "valid",
+      "candidate_sha256": "3f95e9b1ab136ae766df12ea64f1ac268e40c7b444cdb87614959c3aaf4f92a4",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/answer/4/stale-digest",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "stale-digest",
+      "truth": "adverse",
+      "candidate_sha256": "2a3862b4f5724b0428dc1100cb6572f33da7ba60cc8a96cabf7dbcc9372c1c80",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "digest /record_sha256: differs"
+        ]
+      },
+      "hash_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "digest /record_sha256: differs"
+        ]
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": []
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/answer/4/recomputed-digest",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "recomputed-digest",
+      "truth": "adverse",
+      "candidate_sha256": "1edda523d2393d3cd81e0ea0710c0be8c155403a4c1db5a8e36ab7cc646754c3",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "A5"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/answer/4/resigned",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "key-holder-resigning",
+      "truth": "adverse",
+      "candidate_sha256": "1edda523d2393d3cd81e0ea0710c0be8c155403a4c1db5a8e36ab7cc646754c3",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "A5"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/answer/4/answer-label",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "valid-value",
+      "truth": "adverse",
+      "candidate_sha256": "4cbcded0a08b6f3dae7dedec46a972edb4a25fb98922379f4a5454b454256f30",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "A5"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/answer/4/provider-label",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "targeted",
+      "truth": "adverse",
+      "candidate_sha256": "54827be03c5f343271c42c0a4414b3ede2d62e56ed350f7742b1724cd99cabee",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/answer/4/duplicate-key",
+      "corpus": "generated",
+      "family": "answer",
+      "class": "duplicate-key",
+      "truth": "adverse",
+      "candidate_sha256": "b27b24dba0e7f4a017178f6f974103e033628891227c8f6462ec44afeb0a41ea",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 2
+      },
+      "stronger_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "not parseable JSON (duplicate object key \"id\" at offset 386)"
+        ]
+      },
+      "hash_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "not parseable JSON (duplicate object key \"id\" at offset 386)"
+        ]
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": []
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/jevEvaluation/1/original",
+      "corpus": "generated",
+      "family": "jevEvaluation",
+      "class": "original",
+      "truth": "valid",
+      "candidate_sha256": "4edac60e9096a6b34d22d0bff1ea1a3511e7402578a20d1dd82c8b86dc0dfeb0",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/jevEvaluation/1/reexport",
+      "corpus": "generated",
+      "family": "jevEvaluation",
+      "class": "reexport",
+      "truth": "valid",
+      "candidate_sha256": "ae62988bcebad53cc681ee4d24998ee018bcf60d6c62891e6b1e6917f5a911c8",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/jevEvaluation/1/stale-digest",
+      "corpus": "generated",
+      "family": "jevEvaluation",
+      "class": "stale-digest",
+      "truth": "adverse",
+      "candidate_sha256": "31c1898aaacede20f691571371e1719d66327c83360cafc5111529623fa10659",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "provenance.json: digest /outputs/evaluation.json/sha256: SHA-256 of evaluation.json differs"
+        ]
+      },
+      "hash_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "provenance.json: digest /outputs/evaluation.json/sha256: SHA-256 of evaluation.json differs"
+        ]
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": []
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/jevEvaluation/1/recomputed-digest",
+      "corpus": "generated",
+      "family": "jevEvaluation",
+      "class": "recomputed-digest",
+      "truth": "adverse",
+      "candidate_sha256": "141a965d339bd6ca014d64bd1fb8c6348d981f1d25da3c0cbbb399935ac71e70",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "E5"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/jevEvaluation/1/resigned",
+      "corpus": "generated",
+      "family": "jevEvaluation",
+      "class": "key-holder-resigning",
+      "truth": "adverse",
+      "candidate_sha256": "141a965d339bd6ca014d64bd1fb8c6348d981f1d25da3c0cbbb399935ac71e70",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "E5"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/jevEvaluation/1/model-label",
+      "corpus": "generated",
+      "family": "jevEvaluation",
+      "class": "valid-value",
+      "truth": "adverse",
+      "candidate_sha256": "37c0061e15214d11b010e89ecd510c0716d20d5d0129cbff2845494c5c53755c",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "E1"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/jevEvaluation/1/duplicate-key",
+      "corpus": "generated",
+      "family": "jevEvaluation",
+      "class": "duplicate-key",
+      "truth": "adverse",
+      "candidate_sha256": "0962da575268ea2e436d2e14b6af92bc5b9f781444df5655af70265c7b9d665f",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 2
+      },
+      "stronger_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "provenance.json: not parseable JSON (duplicate object key \"schema_version\" at offset 1181)"
+        ]
+      },
+      "hash_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "provenance.json: not parseable JSON (duplicate object key \"schema_version\" at offset 1181)"
+        ]
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": []
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/jevEvaluation/2/original",
+      "corpus": "generated",
+      "family": "jevEvaluation",
+      "class": "original",
+      "truth": "valid",
+      "candidate_sha256": "eef67e19ef9400d8b52ec6ca0c8af23bbe48e6606e296b4d8b8c519f3676032b",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/jevEvaluation/2/reexport",
+      "corpus": "generated",
+      "family": "jevEvaluation",
+      "class": "reexport",
+      "truth": "valid",
+      "candidate_sha256": "0922a6b5c0be2681ced9c17a8cc98a3fbe82ca06f9eb16d54661b9295e097317",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/jevEvaluation/2/stale-digest",
+      "corpus": "generated",
+      "family": "jevEvaluation",
+      "class": "stale-digest",
+      "truth": "adverse",
+      "candidate_sha256": "3a350767acfd227985d8129e985ef42ca68872a3a334c006bdfc76e4e5dba0c4",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "provenance.json: digest /outputs/evaluation.json/sha256: SHA-256 of evaluation.json differs"
+        ]
+      },
+      "hash_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "provenance.json: digest /outputs/evaluation.json/sha256: SHA-256 of evaluation.json differs"
+        ]
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": []
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/jevEvaluation/2/recomputed-digest",
+      "corpus": "generated",
+      "family": "jevEvaluation",
+      "class": "recomputed-digest",
+      "truth": "adverse",
+      "candidate_sha256": "dcb899d11871234f55b14a50be6471e6a4ea39f22ddb53efdd2cc62f298727e4",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "E5"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/jevEvaluation/2/resigned",
+      "corpus": "generated",
+      "family": "jevEvaluation",
+      "class": "key-holder-resigning",
+      "truth": "adverse",
+      "candidate_sha256": "dcb899d11871234f55b14a50be6471e6a4ea39f22ddb53efdd2cc62f298727e4",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "E5"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/jevEvaluation/2/model-label",
+      "corpus": "generated",
+      "family": "jevEvaluation",
+      "class": "valid-value",
+      "truth": "adverse",
+      "candidate_sha256": "d27dcf088ebc1c127bf8159a82fba375d2b81971acf54f6ea2297376f80868e1",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "E1"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/jevEvaluation/2/duplicate-key",
+      "corpus": "generated",
+      "family": "jevEvaluation",
+      "class": "duplicate-key",
+      "truth": "adverse",
+      "candidate_sha256": "504826f201a7cb37bbf0ce2b306de3900b0a6ba35f2e24b8ac8f721dafb490f2",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 2
+      },
+      "stronger_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "provenance.json: not parseable JSON (duplicate object key \"schema_version\" at offset 1181)"
+        ]
+      },
+      "hash_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "provenance.json: not parseable JSON (duplicate object key \"schema_version\" at offset 1181)"
+        ]
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": []
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/jevEvaluation/3/original",
+      "corpus": "generated",
+      "family": "jevEvaluation",
+      "class": "original",
+      "truth": "valid",
+      "candidate_sha256": "194432557688d9f1770ff98836043a0465eaef5451a0a26c54d3953f8bf9dd65",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/jevEvaluation/3/reexport",
+      "corpus": "generated",
+      "family": "jevEvaluation",
+      "class": "reexport",
+      "truth": "valid",
+      "candidate_sha256": "663c649b7973abcf9822ba7d8976b5a9d9587de6b366ce417b3ee06d55153520",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/jevEvaluation/3/stale-digest",
+      "corpus": "generated",
+      "family": "jevEvaluation",
+      "class": "stale-digest",
+      "truth": "adverse",
+      "candidate_sha256": "789f3489d41fd771386592b39ad99b48bf39b990d06ef31da2617d805ec7dcc5",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "provenance.json: digest /outputs/evaluation.json/sha256: SHA-256 of evaluation.json differs"
+        ]
+      },
+      "hash_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "provenance.json: digest /outputs/evaluation.json/sha256: SHA-256 of evaluation.json differs"
+        ]
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": []
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/jevEvaluation/3/recomputed-digest",
+      "corpus": "generated",
+      "family": "jevEvaluation",
+      "class": "recomputed-digest",
+      "truth": "adverse",
+      "candidate_sha256": "d272296de2d0db75812548fdfb31f280c09fc7fc0fab2a76307cfeac1fec2d3a",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "E5"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/jevEvaluation/3/resigned",
+      "corpus": "generated",
+      "family": "jevEvaluation",
+      "class": "key-holder-resigning",
+      "truth": "adverse",
+      "candidate_sha256": "d272296de2d0db75812548fdfb31f280c09fc7fc0fab2a76307cfeac1fec2d3a",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "E5"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/jevEvaluation/3/model-label",
+      "corpus": "generated",
+      "family": "jevEvaluation",
+      "class": "valid-value",
+      "truth": "adverse",
+      "candidate_sha256": "479f2bea22c58f8b02190d475e84e9f5d4e30a679a2f02d19747319635da92b5",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "E1"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/jevEvaluation/3/duplicate-key",
+      "corpus": "generated",
+      "family": "jevEvaluation",
+      "class": "duplicate-key",
+      "truth": "adverse",
+      "candidate_sha256": "10042d135bb0418dacb38cf59333a2f309a0725112f70b9b97fc9cc9a55b6c49",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 2
+      },
+      "stronger_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "provenance.json: not parseable JSON (duplicate object key \"schema_version\" at offset 1181)"
+        ]
+      },
+      "hash_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "provenance.json: not parseable JSON (duplicate object key \"schema_version\" at offset 1181)"
+        ]
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": []
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/jevEvaluation/4/original",
+      "corpus": "generated",
+      "family": "jevEvaluation",
+      "class": "original",
+      "truth": "valid",
+      "candidate_sha256": "e24399baa02faba61461f45ee1f85490f5f4506169c48a2fff579731625e3c02",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/jevEvaluation/4/reexport",
+      "corpus": "generated",
+      "family": "jevEvaluation",
+      "class": "reexport",
+      "truth": "valid",
+      "candidate_sha256": "61aad71ee21ff09b1317f9de52da2945b33aa60733f96d905761c8c1ea16d2f2",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "generated/jevEvaluation/4/stale-digest",
+      "corpus": "generated",
+      "family": "jevEvaluation",
+      "class": "stale-digest",
+      "truth": "adverse",
+      "candidate_sha256": "532df5a0073f59f0f03e5d2e2e17706d93cdc46bcde701ceae3d01931464f67c",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "provenance.json: digest /outputs/evaluation.json/sha256: SHA-256 of evaluation.json differs"
+        ]
+      },
+      "hash_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "provenance.json: digest /outputs/evaluation.json/sha256: SHA-256 of evaluation.json differs"
+        ]
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": []
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/jevEvaluation/4/recomputed-digest",
+      "corpus": "generated",
+      "family": "jevEvaluation",
+      "class": "recomputed-digest",
+      "truth": "adverse",
+      "candidate_sha256": "a92468c0d5686e85a2e272bf182accc2d226533be01ed679ded98b3ddf3ee534",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "E5"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/jevEvaluation/4/resigned",
+      "corpus": "generated",
+      "family": "jevEvaluation",
+      "class": "key-holder-resigning",
+      "truth": "adverse",
+      "candidate_sha256": "a92468c0d5686e85a2e272bf182accc2d226533be01ed679ded98b3ddf3ee534",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "E5"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/jevEvaluation/4/model-label",
+      "corpus": "generated",
+      "family": "jevEvaluation",
+      "class": "valid-value",
+      "truth": "adverse",
+      "candidate_sha256": "696d98300884c138f741d363bdb991e0b57c85155131e1cdcaf3a7254dd7132c",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 1
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": [
+          "E1"
+        ]
+      },
+      "pair": "both"
+    },
+    {
+      "id": "generated/jevEvaluation/4/duplicate-key",
+      "corpus": "generated",
+      "family": "jevEvaluation",
+      "class": "duplicate-key",
+      "truth": "adverse",
+      "candidate_sha256": "88e44deda202dc0d1e8b60fff21978499409d28a10f08175f788c5b9c5b1cf03",
+      "replay": {
+        "outcome": "reject",
+        "exit_code": 2
+      },
+      "stronger_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "provenance.json: not parseable JSON (duplicate object key \"schema_version\" at offset 1181)"
+        ]
+      },
+      "hash_schema": {
+        "outcome": "reject",
+        "reasons": [
+          "provenance.json: not parseable JSON (duplicate object key \"schema_version\" at offset 1181)"
+        ]
+      },
+      "comparator": {
+        "outcome": "reject",
+        "rules": []
+      },
+      "pair": "both"
+    },
+    {
+      "id": "conformance/experiment-gate/valid/decision-v3-ship.json",
+      "corpus": "conformance",
+      "family": "gate",
+      "class": "valid",
+      "truth": "valid",
+      "candidate_sha256": "60c5a7ee8011893ac05310a401a7b464d925ec01fec29c22f28423f0b8f498a3",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "conformance/experiment-gate/valid/decision-v3-hold.json",
+      "corpus": "conformance",
+      "family": "gate",
+      "class": "valid",
+      "truth": "valid",
+      "candidate_sha256": "05a26d4fe093c931dba5941f1249390fe48da0374d9ad74802be7359c559c585",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "conformance/experiment-gate/valid/decision-v3-rollback.json",
+      "corpus": "conformance",
+      "family": "gate",
+      "class": "valid",
+      "truth": "valid",
+      "candidate_sha256": "8bba2659ce3e1bcf78ea52e76ee4e7ff7e2cc17a4c1c6d36a5442c542795f1af",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "conformance/experiment-gate/valid/decision-v3-srm.json",
+      "corpus": "conformance",
+      "family": "gate",
+      "class": "valid",
+      "truth": "valid",
+      "candidate_sha256": "d7650d18e5fdefeac77485a8c10628380a02bd64660ff8b6be37ce24c3e56463",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "conformance/experiment-gate/valid/decision-v3-cuped.json",
+      "corpus": "conformance",
+      "family": "gate",
+      "class": "valid",
+      "truth": "valid",
+      "candidate_sha256": "f73d526d3d0c06790afe7f97df85f50a06e2b543e9cb4eb9501cf730cb7069f1",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "conformance/experiment-gate/valid/decision-v3-sequential.json",
+      "corpus": "conformance",
+      "family": "gate",
+      "class": "valid",
+      "truth": "valid",
+      "candidate_sha256": "0f52ea0ed1ec09534eeee3649ccb5e9640776e9fde12786cc70b9e70e02b489a",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "conformance/experiment-gate/valid/decision-v3-ratio.json",
+      "corpus": "conformance",
+      "family": "gate",
+      "class": "valid",
+      "truth": "valid",
+      "candidate_sha256": "6bc6b2d0e18935d751df7c4c8bc17c3e07b3d97d6e926b9ea848409c3be7ab25",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "conformance/experiment-gate/valid/decision-v3-jcs-edge.json",
+      "corpus": "conformance",
+      "family": "gate",
+      "class": "valid",
+      "truth": "valid",
+      "candidate_sha256": "83d8ed1ecc0c7df442d7870401c4ae22d313e8c57f61b66609340fc7d5bb3620",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "conformance/experiment-gate/valid/decision-v2-ship.json",
+      "corpus": "conformance",
+      "family": "gate",
+      "class": "valid",
+      "truth": "valid",
+      "candidate_sha256": "7c020f29fb6606a617539aee73ea6f1056c83867a708de488165e350d0c3792f",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "conformance/experiment-gate/valid/decision-v2-hold.json",
+      "corpus": "conformance",
+      "family": "gate",
+      "class": "valid",
+      "truth": "valid",
+      "candidate_sha256": "0c732c14eab12c2235d70c565d24f64c1c183a27acbbf0d661f9ab789004f72a",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "conformance/experiment-gate/valid/decision-v2-rollback.json",
+      "corpus": "conformance",
+      "family": "gate",
+      "class": "valid",
+      "truth": "valid",
+      "candidate_sha256": "5ed1cc5c6b8c128be0e3f54b1a797d9257a2b73a0eb6c7c89b0ec9a529ee838d",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "conformance/experiment-gate/valid/decision-v2-regression.json",
+      "corpus": "conformance",
+      "family": "gate",
+      "class": "valid",
+      "truth": "valid",
+      "candidate_sha256": "83752be71fb605a58730836b5c775dc32fdd32e4b7855ee1d16d0d1a02d2c199",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "conformance/experiment-gate/valid/decision-v2-srm.json",
+      "corpus": "conformance",
+      "family": "gate",
+      "class": "valid",
+      "truth": "valid",
+      "candidate_sha256": "fd52537692aed0df7ff10e81c6308726646f57263763ca8fd82d5ec9d4310232",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "conformance/experiment-gate/valid/decision-v2-sequential.json",
+      "corpus": "conformance",
+      "family": "gate",
+      "class": "valid",
+      "truth": "valid",
+      "candidate_sha256": "4171de08a6ca443cb8dffc237662ac88d79fef7f8c1b651fdea00002417528fd",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "conformance/experiment-gate/valid/decision-v2-jcs-edge.json",
+      "corpus": "conformance",
+      "family": "gate",
+      "class": "valid",
+      "truth": "valid",
+      "candidate_sha256": "02690492a7911f1c5c425dcacf2ead6d2058fa8168548096b5ccf2048e88fa5c",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "conformance/jev-decision/valid/answer-v2-canonical-numbers.json",
+      "corpus": "conformance",
+      "family": "answer",
+      "class": "valid",
+      "truth": "valid",
+      "candidate_sha256": "b22d1888d0fac140d461f71e62062e11b61114cda364834146e740542af82336",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "conformance/jev-decision/valid/answer-v2-jev.json",
+      "corpus": "conformance",
+      "family": "answer",
+      "class": "valid",
+      "truth": "valid",
+      "candidate_sha256": "89a77859af7754144f678fbd789be46a6e4309b5a0ac04069944b8e93a66ad62",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "conformance/jev-decision/valid/answer-v2-openai.json",
+      "corpus": "conformance",
+      "family": "answer",
+      "class": "valid",
+      "truth": "valid",
+      "candidate_sha256": "c9b03d6988117671d20af2d34087e2d037cee3b4e28a2c7964b9215a1c9ea7a2",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "conformance/jev-decision/valid/evaluation-calibration-applied",
+      "corpus": "conformance",
+      "family": "jevEvaluation",
+      "class": "valid",
+      "truth": "valid",
+      "candidate_sha256": "e7e6edb2d0c2f16b8160472d7a580c77455a406efeec84b753d626677be09ecb",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "conformance/jev-decision/valid/evaluation-calibration-fitted",
+      "corpus": "conformance",
+      "family": "jevEvaluation",
+      "class": "valid",
+      "truth": "valid",
+      "candidate_sha256": "abf2543140d3ce41b33528ea021827c07f871174ae47e0f4a118476a610b6b32",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "conformance/jev-decision/valid/evaluation-live-failures",
+      "corpus": "conformance",
+      "family": "jevEvaluation",
+      "class": "valid",
+      "truth": "valid",
+      "candidate_sha256": "6ebdc1c09d0d47fda4be4c087fc0e3812274d38aa179d9b084390b3b25e58c35",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "conformance/jev-decision/valid/evaluation-replay-gated",
+      "corpus": "conformance",
+      "family": "jevEvaluation",
+      "class": "valid",
+      "truth": "valid",
+      "candidate_sha256": "2d0c718e65abc01cd1520fe89a851f18fee97428de0e07cd7a3f255ef18b3c55",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    },
+    {
+      "id": "conformance/jev-decision/valid/evaluation-replay-ungated",
+      "corpus": "conformance",
+      "family": "jevEvaluation",
+      "class": "valid",
+      "truth": "valid",
+      "candidate_sha256": "85c9ff7ddef9bec0f2dd74814a89d37ed4e0115bf489818cde2a3e3ad9d5461b",
+      "replay": {
+        "outcome": "accept",
+        "exit_code": 0
+      },
+      "stronger_schema": {
+        "outcome": "accept"
+      },
+      "hash_schema": {
+        "outcome": "accept",
+        "reasons": []
+      },
+      "comparator": {
+        "outcome": "accept",
+        "rules": []
+      },
+      "pair": "neither"
+    }
+  ],
+  "issues": []
+}
