@@ -130,7 +130,7 @@ function commandFor(vector, target, bin) {
   return [path.join(bin, name), ...args.map((arg) => (arg === "{path}" ? target : arg))];
 }
 
-async function checkBin(vectors, bin) {
+export async function checkBin(vectors, bin) {
   const missing = [];
   for (const name of [...new Set(vectors.map((vector) => vector.spec.verify.command[0]))].sort()) {
     await fs.access(path.join(bin, name), fsConstants.X_OK).catch(() => missing.push(name));
@@ -546,7 +546,7 @@ function directoryTasks(vector, files, skipped, { embedded }) {
   return { tasks, digestLeaves };
 }
 
-async function mutationTasks(valid, skipped, context) {
+export async function mutationTasks(valid, skipped, context) {
   const tasks = [];
   const digestLeaves = new Map();
   for (const vector of valid) {
@@ -571,7 +571,7 @@ async function mutationTasks(valid, skipped, context) {
   return { tasks, digestLeaves };
 }
 
-async function runTask(task, index, { tmp, bin, env, baseline }) {
+export async function runTask(task, index, { tmp, bin, env, baseline, inspect }) {
   const dir = path.join(tmp, `task-${index}`);
   await fs.mkdir(dir);
   const target = path.join(dir, path.basename(task.vector.abs));
@@ -583,9 +583,10 @@ async function runTask(task, index, { tmp, bin, env, baseline }) {
   }
   // The strict baseline of (b) on the files the verifier gets, read before it runs.
   const reasons = await baselineReasons({ ...task.vector, abs: target }, "strict", baseline);
+  const inspected = await inspect?.(task, target, reasons);
   const result = await runVerifier(commandFor(task.vector, target, bin), { env, cwd: dir });
   await fs.rm(dir, { recursive: true, force: true });
-  return { code: result.code, crashed: result.crashed, baseline: reasons };
+  return { code: result.code, crashed: result.crashed, baseline: reasons, inspected };
 }
 
 const emptyCross = () => ({
