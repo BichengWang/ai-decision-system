@@ -66,3 +66,10 @@ node rewrite-study/compare-edits.mjs PINNED_CHECKOUT VENV/bin > edits.json
 
 Exit 1 flags an archive mismatch, a rejected control or an execution error; exit
 2 means the comparison could not run.
+
+## Deviation
+
+2026-12-29, after the first run: the runner flagged the six files that E1's sweep
+also leaves out (`questions.json` and `requirements.json`, which are not in compact
+sorted form) and exited 1. It now compares that list with the archive's instead.
+No count, rule or pairing changed.

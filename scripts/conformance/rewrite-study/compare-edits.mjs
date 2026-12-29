@@ -80,7 +80,9 @@ async function compare(rootArg, binArg) {
     };
     const context = { tmp, bin, env: verifierEnvironment(bin, { home: tmp }), baseline: createBaseline(vectors), inspect };
     const results = await pool(tasks, 4, (task, index) => runTask(task, index, context));
-    const issues = skipped.map((item) => `${item.vector}/${item.file}: skipped, ${item.reason}`);
+    const known = JSON.parse(archived).mutations;
+    const issues = [];
+    if (JSON.stringify(skipped) !== JSON.stringify(known.skipped)) issues.push("files left out of the sweep differ from the archive's");
     const rows = tasks.map((task, index) => {
       const { code, baseline, inspected } = results[index];
       const row = { vector: `${task.vector.project}/${task.vector.path}`, type: task.vector.type, family: familyOf(task.vector),
@@ -97,13 +99,13 @@ async function compare(rootArg, binArg) {
     const byType = {};
     for (const [type, list] of grouped(edits, (row) => row.type)) {
       byType[type] = summarize(list);
-      const known = JSON.parse(archived).mutations.by_type.find((item) => item.record_type === type && list[0].vector.startsWith(`${item.project}/`)).resealed;
-      const { baseline_strict: cross } = known;
+      const archive = known.by_type.find((item) => item.record_type === type && list[0].vector.startsWith(`${item.project}/`)).resealed;
+      const { baseline_strict: cross } = archive;
       const replayed = list.filter((row) => row.replay_exit !== null);
       const now = [replayed.length, replayed.filter((row) => row.replay_exit !== 0).length,
         ...[[true, true], [false, true], [true, false], [false, false]].map(([baseline, replay]) =>
           replayed.filter((row) => (row.baseline.length > 0) === baseline && (row.replay_exit !== 0) === replay).length)];
-      const then = [known.mutations, known.detected, cross.both_reject, cross.only_verifier_rejects, cross.only_baseline_rejects, cross.both_accept];
+      const then = [archive.mutations, archive.detected, cross.both_reject, cross.only_verifier_rejects, cross.only_baseline_rejects, cross.both_accept];
       if (JSON.stringify(now) !== JSON.stringify(then)) issues.push(`${type}: counts ${now} differ from the archive's ${then}`);
     }
     const fieldsOf = (pair) => Object.fromEntries([...grouped(edits.filter((row) => row.pair === pair && !row.baseline.length), (row) => `${row.type}:${generalize(row.field)}`)]
