@@ -162,6 +162,14 @@ including the four version downgrades, which still pass. The copied approvals
 keep their donor's review binding; a writer who also recomputes that binding is
 not tested, and neither is a minimum schema version.
 
+### Stored-relation comparator (P-040)
+
+The [comparator protocol](rewrite-study/COMPARATOR_PROTOCOL.md) fixes stored-field rules for gate and Jev records, layered on hash + schema and paired with archived E2 replay exits. It includes valid conformance controls and excludes Decision Control records. No comparator study has been run; a later authorized run needs a clean checkout at the protocol's input revision and prints JSON without changing E2:
+
+```sh
+node rewrite-study/compare-rules.mjs /path/to/pinned-checkout > /tmp/rule-comparison.json
+```
+
 ## Manifest rules
 
 The format is specified in [DECISION_RECORDS](../../docs/DECISION_RECORDS.md#conformance-vectors).
