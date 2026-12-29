@@ -159,15 +159,53 @@ comparison needs the same versions.
 
 All 44 archived generated Decision Control cases keep their pre-fix exit codes,
 including the four version downgrades, which still pass. The copied approvals
-keep their donor's review binding; a writer who also recomputes that binding is
-not tested, and neither is a minimum schema version.
+keep their donor's review binding; the key-holder study below recomputes it.
 
 ### Stored-relation comparator (P-040)
 
-The [comparator protocol](rewrite-study/COMPARATOR_PROTOCOL.md) fixes stored-field rules for gate and Jev records, layered on hash + schema and paired with archived E2 replay exits. It includes valid conformance controls and excludes Decision Control records. No comparator study has been run; a later authorized run needs a clean checkout at the protocol's input revision and prints JSON without changing E2:
+Does replay reject more because it recomputes, or because it checks more? The
+[protocol](rewrite-study/COMPARATOR_PROTOCOL.md) fixes 20 rules over stored fields
+for gate, answer and answer-evaluation records, and a
+[second one](rewrite-study/EDITS_PROTOCOL.md) applies the same rules to E1's edits.
+Both were pushed before their first run. Action records and policy evaluations have
+no rules.
+
+| Cohort | Hash + schema accepts, replay rejects | Rules also reject | Only replay rejects | False rejections |
+| --- | ---: | ---: | ---: | ---: |
+| [E2, generated cases](rewrite-study/results/comparator.json) | 32 of 72 | 32 | 0 | 0 of 47 |
+| [E1, resealed edits](rewrite-study/results/edits.json) | 1,181 of 1,783 | 576 | 605 | 0 of 23 |
+
+On E2, the rules explain all of replay's gain in these three families, including the
+28 cases that the stronger schema accepts. On E1, half of the gain needs replay:
+516 of the 605 edits change an arm's statistics, a derived statistic or an
+evaluation metric, 17 a number printed in a reason, 55 a model response or a
+probability parsed from it, and 17 the calibration file. Some of the last two groups
+could be caught by more rules. In every case replay exits 1, a mismatch, not 2.
 
 ```sh
-node rewrite-study/compare-rules.mjs /path/to/pinned-checkout > /tmp/rule-comparison.json
+node rewrite-study/compare-rules.mjs CHECKOUT_AT_e4ca2ff > comparator.json
+node rewrite-study/compare-edits.mjs CHECKOUT_AT_56cdcd0 VENV/bin > edits.json
+```
+
+### Rewrites by a key holder, and the version floor
+
+The [protocol](rewrite-study/KEYHOLDER_PROTOCOL.md) asks what is left when the writer
+can re-sign the record. [Results](rewrite-study/results/keyholder.json), made with
+Node v26.10.0 and Python 3.13:
+
+- **Re-signed E2 cases.** Replay accepts all 4 approval transfers, 4 omissions and 8
+  downgrades. The receipt rejects all 16 and the witness the transfers and omissions.
+- **One edited field.** Of E1's 4,214 resealed edits, 735 pass hash + schema and
+  replay. E2's receipt and the witness reject none of them. A receipt that also holds
+  the two policy digests rejects 228, all in action records.
+- **Schema 6, binding recomputed.** Replay accepts all 4 approval transfers once the
+  writer recomputes the review binding. The matched follow-up above rejects them only
+  because it keeps the donor's binding. The receipt and the witness reject all 4.
+- **Version floor.** `--min-schema-version` rejects the 8 downgrades (exit 2) and
+  changes none of the other 72 gate and action cases.
+
+```sh
+node rewrite-study/compare-keyholder.mjs PYTHON > keyholder.json
 ```
 
 ## Manifest rules
