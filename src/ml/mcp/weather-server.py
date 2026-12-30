@@ -56,7 +56,8 @@ def get_weather():
         })
         
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        app.logger.exception("Unexpected error while retrieving weather data")
+        return jsonify({'error': 'An internal error has occurred'}), 500
 
 
 if __name__ == '__main__':
