@@ -805,7 +805,7 @@ pytz==2025.2
     #   yfinance
 pyvers==0.2.3
     # via tensordict
-pyyaml==6.0.2
+pyyaml==6.0.5
     # via
     #   accelerate
     #   datasets
@@ -906,7 +906,7 @@ six==1.17.0
     #   tensorflow
 sniffio==1.3.1
     # via openai
-soupsieve==4.1.5
+soupsieve==4.1.6
     # via
     #   -c (workspace)
     #   -r requirements.in
@@ -915,7 +915,7 @@ stack-data==0.6.3
     # via ipython
 starlette==1.7.0
     # via streamlit
-streamlit==1.66.1
+streamlit==1.69.0
     # via
     #   -c (workspace)
     #   -r requirements.in
