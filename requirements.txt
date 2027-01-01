@@ -906,7 +906,7 @@ six==1.17.0
     #   tensorflow
 sniffio==1.3.1
     # via openai
-soupsieve==4.1.5
+soupsieve==4.1.6
     # via
     #   -c (workspace)
     #   -r requirements.in
