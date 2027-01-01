@@ -915,7 +915,7 @@ stack-data==0.6.3
     # via ipython
 starlette==1.7.0
     # via streamlit
-streamlit==1.66.1
+streamlit==1.69.0
     # via
     #   -c (workspace)
     #   -r requirements.in
