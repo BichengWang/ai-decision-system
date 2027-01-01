@@ -804,7 +804,7 @@ pytz==2025.2
     #   yfinance
 pyvers==0.2.3
     # via tensordict
-pyyaml==6.0.2
+pyyaml==6.0.5
     # via
     #   accelerate
     #   datasets
