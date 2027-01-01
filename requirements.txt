@@ -21,7 +21,6 @@ aiohttp==3.14.5
     #   -c (workspace)
     #   -r requirements.in
     #   bilibili-api
-    #   fsspec
 aiosignal==1.4.0
     # via aiohttp
 airllm==4.0.0
@@ -131,7 +130,7 @@ cuda-toolkit==13.0.3.0
     # via torch
 cycler==0.12.1
     # via matplotlib
-datasets==5.1.0
+datasets==5.2.0
     # via -r requirements.in
 debugpy==1.8.13
     # via ipykernel
